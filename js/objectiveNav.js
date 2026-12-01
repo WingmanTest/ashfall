@@ -1,5 +1,5 @@
 /** Resolve the current quest objective to a map/nav point, and face it on load. */
-import { currentMainObjective, currentSideObjective, listLevelObjectives, isObjectiveComplete, isObjectiveStarted, isSideObjective, flagsOf } from "./questTrack.js?v=r16.3";
+import { currentMainObjective, currentSideObjective, trackedObjective, listLevelObjectives, isObjectiveComplete, isObjectiveStarted, isSideObjective, flagsOf } from "./questTrack.js?v=r16.4";
 
 const WALL_LIMIT = 3.2;
 const DOOR_ARRIVE = 2.2;
@@ -246,7 +246,7 @@ function pickHint(game, o) {
  * Indoor items route to the building door until the player is at or inside it.
  */
 export function currentObjectiveTarget(game, opts = {}) {
-  const o = currentMainObjective(game);
+  const o = trackedObjective(game) || currentMainObjective(game);
   if (!o) return null;
   const hint = pickHint(game, o);
   let pt = resolveHint(game, hint) || inferFromObjective(game, o);
@@ -265,6 +265,9 @@ export function boundObjectivePosition(game) {
 export function currentSideObjectiveTarget(game, opts = {}) {
   const o = currentSideObjective(game);
   if (!o) return null;
+  const tracked = trackedObjective(game);
+  // Gold already follows a tracked side job — don't draw a second line over it.
+  if (tracked && (tracked.id === o.id || tracked.quest === o.quest)) return null;
   const hint = pickHint(game, o);
   let pt = resolveHint(game, hint) || inferFromObjective(game, o);
   if (!pt) return null;

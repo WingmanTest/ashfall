@@ -1,44 +1,46 @@
 import * as THREE from "three";
-import { CFG, WEAPONS_ORDER } from "./config.js?v=r16.3";
-import { weaponKind } from "./weapons/viewmodels.js?v=r16.3";
-import { Input } from "./input.js?v=r16.3";
-import { HUD } from "./hud.js?v=r16.3";
-import { World } from "./world.js?v=r16.3";
-import { Player } from "./player.js?v=r16.3";
-import { EnemySystem } from "./enemies.js?v=r16.3";
-import { addItem, takeItem, hasItems, craft, emptyInv, mergeLoot, missingItemsMessage, itemDisplayName } from "./inventory.js?v=r16.3";
-import { openCharacterSheet } from "./inventoryUI.js?v=r16.3";
+import { CFG, WEAPONS_ORDER } from "./config.js?v=r16.4";
+import { weaponKind } from "./weapons/viewmodels.js?v=r16.4";
+import { Input } from "./input.js?v=r16.4";
+import { HUD } from "./hud.js?v=r16.4";
+import { World } from "./world.js?v=r16.4";
+import { Player } from "./player.js?v=r16.4";
+import { EnemySystem } from "./enemies.js?v=r16.4";
+import { addItem, takeItem, hasItems, craft, emptyInv, mergeLoot, missingItemsMessage, itemDisplayName } from "./inventory.js?v=r16.4";
+import { openCharacterSheet } from "./inventoryUI.js?v=r16.4";
 import {
   emptyDialogueMem, markNode, markChoice, markComplete, filterChoices, resumeNodeId,
   makeRevisitDialogue, authoredRevisit, hydrateDialogueMem, looksLikeFeedChoice,
   looksLikeFeedNode, choiceFlagName, memHasFeed,
-} from "./dialogueMem.js?v=r16.3";
-import { currentMainObjective, currentSideObjective, isSideObjective, noteSideQuestUpdate, renderQuestLogHtml } from "./questTrack.js?v=r16.3";
-import { createMinimap, packExploredFog, restoreExploredFog } from "./minimap.js?v=r16.3";
-import { loadObjectiveBinds, orientPlayerToObjective, shouldOrientOnLoad, auditObjectives, auditSpawnFacing, currentObjectiveTarget, currentSideObjectiveTarget } from "./objectiveNav.js?v=r16.3";
-import { stopDoll3D } from "./doll3d.js?v=r16.3";
-import { emptyGear, wearItem, carryState, canAddWeight, combinedInsulation } from "./equipment.js?v=r16.3";
-import { StorySystem, applyEffects, evalCondition, resolveBranches, setFlag, dialogueCompleteFlags, dialogueIsComplete, registerItemFlagResolver } from "./story.js?v=r16.3";
-import { loadSystems, aliasItem, rollContainer, rollDrops, getWeapon, stripRetiredInv } from "./systems.js?v=r16.3";
-import { tickCompanion, disposeCompanion } from "./companion.js?v=r16.3";
-import { collectCompanionCommands, collectPendingActions, mergeActionChoices, startTracking, restoreTracking, findTrackTarget, setCompanionMode } from "./companionCmd.js?v=r16.3";
-import { pinNpc, unpinNpc, haltForTalk, findNpc } from "./npcWander.js?v=r16.3";
-import { BreathSystem } from "./breath.js?v=r16.3";
-import { openTradeModal } from "./trade.js?v=r16.3";
-import { preloadModels } from "./models3d.js?v=r16.3";
-import { loadLevels, advanceChapter, ensureChapterLevel } from "./levels.js?v=r16.3";
-import { isMobileClient, canvasDpr } from "./device.js?v=r16.3";
-import { LevelRuntime } from "./levelLoader.js?v=r16.3";
-import { attachAudio } from "./audioHook.js?v=r16.3";
-import { discoverRenderModule, attachRenderModule } from "./renderHook.js?v=r16.3";
-import { createRenderPipeline, TIERS, environmentForChapter } from "../render/index.js?v=r16.3";
-import { loadLumenPixelOverrides, applyPixelTiers, winterPalette } from "./pixel.js?v=r16.3";
-import { loadSave, hasSave, writeSave, clearSave, migrateSave, applyCh1CompleteFlags, completePriorChapterProgress, chapterHeading, normalizeChapter, CH02_SPAWN } from "./save.js?v=r16.3";
-import { createSky, hudHour } from "../sky/sky.js?v=r16.3";
+} from "./dialogueMem.js?v=r16.4";
+import { currentMainObjective, currentSideObjective, isSideObjective, noteSideQuestUpdate, renderQuestLogHtml, trackedObjective, objectiveHudText, setTrackedObjective } from "./questTrack.js?v=r16.4";
+import { createMinimap, packExploredFog, restoreExploredFog } from "./minimap.js?v=r16.4";
+import { loadObjectiveBinds, orientPlayerToObjective, shouldOrientOnLoad, auditObjectives, auditSpawnFacing, currentObjectiveTarget, currentSideObjectiveTarget } from "./objectiveNav.js?v=r16.4";
+import { stopDoll3D } from "./doll3d.js?v=r16.4";
+import { emptyGear, wearItem, carryState, canAddWeight, combinedInsulation, removeGear } from "./equipment.js?v=r16.4";
+import { StorySystem, applyEffects, evalCondition, resolveBranches, setFlag, dialogueCompleteFlags, dialogueIsComplete, registerItemFlagResolver } from "./story.js?v=r16.4";
+import { loadSystems, aliasItem, rollContainer, rollDrops, getWeapon, stripRetiredInv } from "./systems.js?v=r16.4";
+import { tickCompanion, disposeCompanion, placeCompanionAtHeel, companionFollows } from "./companion.js?v=r16.4";
+import { collectCompanionCommands, collectPendingActions, mergeActionChoices, startTracking, restoreTracking, findTrackTarget, setCompanionMode } from "./companionCmd.js?v=r16.4";
+import { pinNpc, unpinNpc, haltForTalk, findNpc } from "./npcWander.js?v=r16.4";
+import { BreathSystem } from "./breath.js?v=r16.4";
+import { openTradeModal } from "./trade.js?v=r16.4";
+import { preloadModels } from "./models3d.js?v=r16.4";
+import { loadLevels, advanceChapter, ensureChapterLevel } from "./levels.js?v=r16.4";
+import { isMobileClient, canvasDpr } from "./device.js?v=r16.4";
+import { LevelRuntime } from "./levelLoader.js?v=r16.4";
+import { autoCloseArchDoors } from "./interiorDressing.js?v=r16.4";
+import { attachAudio } from "./audioHook.js?v=r16.4";
+import { discoverRenderModule, attachRenderModule } from "./renderHook.js?v=r16.4";
+import { createRenderPipeline, TIERS, environmentForChapter } from "../render/index.js?v=r16.4";
+import { loadLumenPixelOverrides, applyPixelTiers, winterPalette } from "./pixel.js?v=r16.4";
+import { loadSave, hasSave, writeSave, clearSave, migrateSave, applyCh1CompleteFlags, completePriorChapterProgress, chapterHeading, normalizeChapter, CH02_SPAWN } from "./save.js?v=r16.4";
+import { createSky, hudHour } from "../sky/sky.js?v=r16.4";
+import { IntroCinematic } from "./intro.js?v=r16.4";
 
 window.__ASHFALL_MODULE = true;
-window.__ASHFALL_BUILD = "r16.3";
-if (window.__ASHFALL_EXPECTED_BUILD && window.__ASHFALL_EXPECTED_BUILD !== "r16.3") {
+window.__ASHFALL_BUILD = "r16.4";
+if (window.__ASHFALL_EXPECTED_BUILD && window.__ASHFALL_EXPECTED_BUILD !== "r16.4") {
   if (typeof window.__ashfallBustStaleBuild === "function") window.__ashfallBustStaleBuild(window.__ASHFALL_BUILD);
 }
 
@@ -177,6 +179,13 @@ class Game {
     registerItemFlagResolver((flag) => this._itemForFlag(flag));
     this._breakInCd = 0;
     this._bootHook();
+    // Pre-ship flag: ?intro=1 enables the intro cinematic; flip INTRO_DEFAULT_ON to true when ready to ship.
+    this._introParam = (new URLSearchParams(location.search).get("intro") || "").trim().toLowerCase();
+    const INTRO_DEFAULT_ON = true;
+    this._introEnabled = ["0", "false", "off", "skip"].includes(this._introParam)
+      ? false
+      : (INTRO_DEFAULT_ON || ["1", "true", "on", "play", "now"].includes(this._introParam));
+    this.intro = new IntroCinematic(this);
     this._bindUi();
     this._initMinimap();
   }
@@ -221,6 +230,10 @@ class Game {
       pixel: self.pixel,
       audio: self.audio.source,
       startGame: (opts) => self.newGame(opts),
+      intro: () => self.intro?.getState?.() || null,
+      playIntro: (opts) => self.playIntro(opts),
+      skipIntro: () => self.intro?.skip?.(),
+      seekIntro: (t) => self.intro?.seek?.(t),
       loadGame: () => self.continueGame(),
       setTime: (t) => { self.timeOfDay = t; },
       currentObjective: () => currentObjectiveTarget(self),
@@ -406,6 +419,10 @@ class Game {
   _bindUi() {
     const unlock = () => { try { this.audio?.unlock(); } catch {} };
     bindTap("btn-new", () => { unlock(); this.newGame(); });
+    if ($("btn-intro")) {
+      $("btn-intro").style.display = this._introEnabled ? "" : "none";
+      bindTap("btn-intro", () => { unlock(); this.playIntro({ fromMenu: true }); });
+    }
     bindTap("btn-continue", () => { unlock(); this.continueGame(); });
     $("btn-continue").style.display = hasSave() ? "" : "none";
     bindTap("btn-notes-title", () => this.openNotes(true));
@@ -434,6 +451,7 @@ class Game {
     if (pending === "btn-new") this.newGame();
     else if (pending === "btn-continue") this.continueGame();
     else if (pending === "btn-notes-title") this.openNotes(true);
+    else if (pending === "btn-intro" && this._introEnabled) this.playIntro({ fromMenu: true });
   }
 
   cycleLook() {
@@ -470,7 +488,31 @@ class Game {
     $("btn-continue").style.display = hasSave() ? "" : "none";
   }
 
+  playIntro({ fromMenu = false, onComplete = null } = {}) {
+    if (!this.intro) return Promise.resolve();
+    return this.intro.start({
+      fromMenu,
+      onComplete: onComplete || (({ fromMenu: fm }) => {
+        if (fm) {
+          this.toTitle();
+        } else {
+          this.newGame({ skipIntro: true });
+        }
+      }),
+    });
+  }
+
   newGame(opts = {}) {
+    if (this._introEnabled && !opts.skipIntro && !opts.chapter) {
+      let seen = false;
+      try { seen = localStorage.getItem("ashfall.introSeen") === "1"; } catch {}
+      if (!seen) {
+        return this.playIntro({
+          fromMenu: false,
+          onComplete: () => this.newGame({ ...opts, skipIntro: true }),
+        });
+      }
+    }
     showLoad(8, "Loading");
     this.flags = this.story.startingFlags();
     this.trust = this.story.startingTrust();
@@ -2268,6 +2310,11 @@ class Game {
 
   update(dt) {
     this.hud.tick(dt);
+    if (this.mode === "intro" && this.intro?.active) {
+      this.intro.update(dt);
+      this._render(dt);
+      return;
+    }
     this.input.sample();
     const canAutoSprint = this.mode === "play"
       && !this.input.aim
@@ -2705,7 +2752,7 @@ async function boot() {
     await story.load();
     const systems = await loadSystems();
     const levels = await loadLevels();
-    const { rollTable } = await import("./systems.js?v=r16.3");
+    const { rollTable } = await import("./systems.js?v=r16.4");
 
     const renderer = new THREE.WebGLRenderer({
       canvas: view, antialias: false, alpha: false, powerPreference: "high-performance",
@@ -2833,14 +2880,17 @@ async function boot() {
     // Preloading it here doubled the work on iPhone and exhausted Safari's RAM.
     window.addEventListener("resize", () => { sizeView(renderer, pipeline); gameHudResize(hud, pipeline); });
     const rawJump = (params.get("chapter") || "").trim();
+    const rawIntro = (params.get("intro") || "").trim().toLowerCase();
     if (/^ch\s*0*\d/i.test(rawJump)) {
       // Dev / rescue jump: start that chapter with Ch1-complete flags (does not use the stuck save).
       game.newGame({ chapter: normalizeChapter(rawJump) });
+    } else if (rawIntro === "play" || rawIntro === "now") {
+      game.playIntro({ fromMenu: false });
     }
     game.loop();
     window.__READY = true;
     window.__ASHFALL_BOOTED = true;
-    window.__ASHFALL_BUILD = "r16.3";
+    window.__ASHFALL_BUILD = "r16.4";
     const banner = $("boot-banner");
     if (banner) banner.classList.remove("show");
     window.__INTEGRATION = {

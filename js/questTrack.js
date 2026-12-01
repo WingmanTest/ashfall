@@ -1,5 +1,5 @@
-import { evalCondition } from "./story.js?v=r16.3";
-import { chapterNum } from "./save.js?v=r16.3";
+import { evalCondition } from "./story.js?v=r16.4";
+import { chapterNum } from "./save.js?v=r16.4";
 
 /** Companion tutorial and any objective marked side/tutorial stay off the main HUD. */
 export function isSideObjective(o) {
@@ -121,13 +121,51 @@ export function currentSideObjective(game) {
   return (gated[0] || sides[0]) || null;
 }
 
+function livePool(game) {
+  const parts = partitionObjectives(game);
+  return [...parts.main, ...parts.side];
+}
+
+export function findObjectiveById(game, id) {
+  if (!id) return null;
+  return livePool(game).find((o) => o.id === id || o.quest === id) || null;
+}
+
+/** The quest the player pinned in the quest log, or the current main if none / stale. */
+export function trackedObjective(game) {
+  const id = game?.trackedObjectiveId;
+  const pinned = findObjectiveById(game, id);
+  if (pinned) return pinned;
+  if (id) game.trackedObjectiveId = null;
+  return currentMainObjective(game);
+}
+
+export function setTrackedObjective(game, id) {
+  if (!game) return null;
+  const o = findObjectiveById(game, id) || (id ? null : currentMainObjective(game));
+  game.trackedObjectiveId = o ? (o.id || id) : null;
+  try { game.refreshObjective?.(); } catch {}
+  return o;
+}
+
+/** HUD line for an objective: the next incomplete step, then the authored text. */
+export function objectiveHudText(game, o) {
+  if (!o) return "";
+  const ctx = game._storyCtx ? game._storyCtx() : { flags: game.flags || {} };
+  const steps = stepsFor(game, o, ctx);
+  const next = (steps || []).find((s) => !s.done);
+  if (next && (next.label || next.text) && steps.length > 1) return next.label || next.text;
+  return o.hint && next && steps.length > 1 ? (next.text || o.hint) : (o.text || "");
+}
+
 export function stepsFor(game, o, ctx) {
   if (!o) return [];
   const flags = flagsOf(o.completeWhen);
+  const labels = o.stepLabels || {};
   const steps = [];
   if (flags.length) {
     for (const f of flags) {
-      steps.push({ id: f, text: flagLabel(f), done: !!(ctx.flags && ctx.flags[f]) });
+      steps.push({ id: f, text: labels[f] || flagLabel(f), label: labels[f], done: !!(ctx.flags && ctx.flags[f]) });
     }
   } else {
     steps.push({ id: o.id, text: o.text, done: isObjectiveComplete(o, ctx) });
@@ -142,13 +180,16 @@ export function buildQuestLog(game) {
     const def = o.quest ? questDef(game, o.quest) : null;
     const steps = stepsFor(game, o, ctx);
     const done = isObjectiveComplete(o, ctx);
+    const trackedId = game?.trackedObjectiveId;
+    const isTracked = !done && !!(trackedId && (trackedId === o.id || trackedId === o.quest));
     return {
       id: o.id,
       quest: o.quest || null,
       title: def?.title || o.text,
       desc: def?.desc || "",
       section,
-      current: !done && !collapsed,
+      current: !done && (isTracked || (!trackedId && !collapsed)),
+      tracked: isTracked,
       collapsed: !!collapsed || done,
       done,
       steps,
@@ -179,8 +220,9 @@ export function renderQuestLogHtml(game) {
       const body = e.collapsed && e.done
         ? ""
         : `${e.desc ? `<p class="q-desc">${esc(e.desc)}</p>` : ""}<ul class="q-steps">${steps}</ul>`;
-      return `<button type="button" class="q-card ${e.done ? "is-done" : "is-live"} ${e.collapsed ? "is-collapsed" : ""}" data-qid="${esc(e.id)}">
-        <div class="q-title"><span>${esc(e.title)}</span><span class="q-state">${e.done ? "DONE" : (e.current ? "NOW" : "")}</span></div>
+      const trackBtn = e.done ? "" : `<span class="q-track ${e.tracked || e.current ? "on" : ""}">${e.tracked || e.current ? "TRACKING" : "TRACK"}</span>`;
+      return `<button type="button" class="q-card ${e.done ? "is-done" : "is-live"} ${e.collapsed ? "is-collapsed" : ""} ${e.tracked ? "is-tracked" : ""}" data-qid="${esc(e.id)}" data-quest="${esc(e.quest || "")}">
+        <div class="q-title"><span>${esc(e.title)}</span><span class="q-state">${e.done ? "DONE" : trackBtn}</span></div>
         ${body}
       </button>`;
     }).join("")}</div>`;

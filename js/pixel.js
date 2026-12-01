@@ -1,5 +1,5 @@
 // Pixel-art look knobs. Defaults live in CFG.pixel; Lumen's INTEGRATION.md wins when it lands.
-import { CFG } from "./config.js?v=r16.3";
+import { CFG } from "./config.js?v=r16.4";
 
 export function pixelConfig() {
   return {

@@ -1,4 +1,4 @@
-import { CFG, ITEMS } from "./config.js?v=r16.3";
+import { CFG, ITEMS } from "./config.js?v=r16.4";
 
 export class HUD {
   constructor(canvas) {
@@ -9,6 +9,8 @@ export class HUD {
     this.prompt = "";
     this.toast = "";
     this.toastT = 0;
+    this.banner = "";
+    this.bannerT = 0;
     this.objText = "";
     this.sideText = "";
     this.loc = "";
@@ -26,11 +28,13 @@ export class HUD {
   }
 
   say(msg, t = 2.4) { this.toast = msg; this.toastT = t; }
+  announce(msg, t = 2.8) { this.banner = msg; this.bannerT = t; }
 
   showWeaponName(t = 2.0) { this.wepT = t; this.wepFade = 1; }
 
   tick(dt) {
     if (this.toastT > 0) this.toastT -= dt;
+    if (this.bannerT > 0) this.bannerT -= dt;
     if (this.wepT > 0) {
       this.wepT -= dt;
       this.wepFade = this.wepT > 0.4 ? 1 : Math.max(0, this.wepT / 0.4);
@@ -198,6 +202,27 @@ export class HUD {
       ctx.fillRect(tx, ty, tw, th);
       ctx.fillStyle = "#e8eef4";
       lines.forEach((s, i) => ctx.fillText(s, w / 2, ty + 8 + i * 11));
+    }
+
+    if (this.bannerT > 0 && this.banner) {
+      ctx.save();
+      ctx.font = "bold 13px monospace";
+      ctx.textAlign = "center";
+      const lines = wrapLines(ctx, this.banner, w * 0.78);
+      const maxLineWidth = Math.max(0, ...lines.map((s) => ctx.measureText(s).width));
+      const tw = Math.min(w - 24, maxLineWidth + 28);
+      const th = lines.length * 16 + 18;
+      const tx = (w - tw) / 2;
+      const ty = h * 0.34;
+      const fade = Math.min(1, this.bannerT / 0.35, 1);
+      ctx.globalAlpha = Math.max(0.15, Math.min(1, fade));
+      ctx.fillStyle = "rgba(10,13,18,0.82)";
+      ctx.fillRect(tx, ty, tw, th);
+      ctx.strokeStyle = "rgba(232, 196, 52, 0.85)";
+      ctx.strokeRect(tx + 0.5, ty + 0.5, tw - 1, th - 1);
+      ctx.fillStyle = "#f3e6b0";
+      lines.forEach((s, i) => ctx.fillText(s, w / 2, ty + 16 + i * 16));
+      ctx.restore();
     }
 
     if (opts.reloading) {

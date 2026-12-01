@@ -1,24 +1,24 @@
 // Cartographer chapter loader. Builds geometry from levels/*.json (do not edit those files).
 import * as THREE from "three";
-import { CFG } from "./config.js?v=r16.3";
-import { fitHeight, makePerson, makeDog } from "./world.js?v=r16.3";
-import { evalCondition, applyEffects, setFlag } from "./story.js?v=r16.3";
-import { rollContainer, aliasItem } from "./systems.js?v=r16.3";
-import { addItem, takeItem, hasItems, missingItemsMessage } from "./inventory.js?v=r16.3";
-import { pbrMat, boxMesh, snowCap, addFacadeDetails, greedyRects, rectWorld, stampBuildings, instanceSmallBoxes, addPunchedWall, walledBuildingBoxes, isWalledBuildingWall } from "./buildings.js?v=r16.3";
-import { getModel, fitToGround, getNpcModel, resolveNpcModelId, MODEL_CATALOG } from "./models3d.js?v=r16.3";
-import { coverBuildingRoofs, extractShingleMaterial, fallbackShingleMat } from "./roofs.js?v=r16.3";
-import { startTracking } from "./companionCmd.js?v=r16.3";
-import { bindNpc, disposeMixer } from "./npcWander.js?v=r16.3";
+import { CFG } from "./config.js?v=r16.4";
+import { fitHeight, makePerson, makeDog } from "./world.js?v=r16.4";
+import { evalCondition, applyEffects, setFlag } from "./story.js?v=r16.4";
+import { rollContainer, aliasItem } from "./systems.js?v=r16.4";
+import { addItem, takeItem, hasItems, missingItemsMessage } from "./inventory.js?v=r16.4";
+import { pbrMat, boxMesh, snowCap, addFacadeDetails, greedyRects, rectWorld, stampBuildings, instanceSmallBoxes, addPunchedWall, walledBuildingBoxes, isWalledBuildingWall } from "./buildings.js?v=r16.4";
+import { getModel, fitToGround, getNpcModel, resolveNpcModelId, MODEL_CATALOG } from "./models3d.js?v=r16.4";
+import { coverBuildingRoofs, extractShingleMaterial, fallbackShingleMat } from "./roofs.js?v=r16.4";
+import { startTracking } from "./companionCmd.js?v=r16.4";
+import { bindNpc, disposeMixer } from "./npcWander.js?v=r16.4";
 import {
   loadGroundOverlay, floorSkipSet, decorateFloorMaterial,
   applyGroundDressing, tickGroundDressing, replacesSagebrush,
-} from "./groundDressing.js?v=r16.3";
+} from "./groundDressing.js?v=r16.4";
 import {
   loadInteriorOverlay, collectOpenings, applyInteriorDressing,
-  tickInteriorDressing, toggleArchDoor, auditQuestAccess,
+  tickInteriorDressing, toggleArchDoor, autoCloseArchDoors, auditQuestAccess,
   isEnclosedInterior, auditInteriorCeilings,
-} from "./interiorDressing.js?v=r16.3";
+} from "./interiorDressing.js?v=r16.4";
 
 const SNOW_HEX = 0xeef2f6;
 function stripSnow(obj) {

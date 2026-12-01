@@ -426,6 +426,93 @@ export const MANIFEST = {
   "bus": "sfx",
   "dur": 3.4
  },
+ "intro_scada_relay_1": {
+  "src": "sfx/intro_scada_relay_1",
+  "bus": "ui",
+  "dur": 0.07,
+  "pool": "intro_scada_relay"
+ },
+ "intro_scada_relay_2": {
+  "src": "sfx/intro_scada_relay_2",
+  "bus": "ui",
+  "dur": 0.252,
+  "pool": "intro_scada_relay"
+ },
+ "intro_scada_relay_3": {
+  "src": "sfx/intro_scada_relay_3",
+  "bus": "ui",
+  "dur": 0.15,
+  "pool": "intro_scada_relay"
+ },
+ "intro_scada_fault": {
+  "src": "sfx/intro_scada_fault",
+  "bus": "ui",
+  "dur": 0.419
+ },
+ "intro_grid_hum_drop": {
+  "src": "sfx/intro_grid_hum_drop",
+  "bus": "sfx",
+  "dur": 4.98
+ },
+ "intro_sector_thunk_1": {
+  "src": "sfx/intro_sector_thunk_1",
+  "bus": "sfx",
+  "dur": 1.4,
+  "pool": "intro_sector_thunk"
+ },
+ "intro_sector_thunk_2": {
+  "src": "sfx/intro_sector_thunk_2",
+  "bus": "sfx",
+  "dur": 1.65,
+  "pool": "intro_sector_thunk"
+ },
+ "intro_sector_thunk_3": {
+  "src": "sfx/intro_sector_thunk_3",
+  "bus": "sfx",
+  "dur": 1.3,
+  "pool": "intro_sector_thunk"
+ },
+ "intro_sector_thunk_4": {
+  "src": "sfx/intro_sector_thunk_4",
+  "bus": "sfx",
+  "dur": 1.75,
+  "pool": "intro_sector_thunk"
+ },
+ "intro_wraith_whine": {
+  "src": "sfx/intro_wraith_whine",
+  "bus": "sfx",
+  "dur": 1.497
+ },
+ "intro_crt_degauss": {
+  "src": "sfx/intro_crt_degauss",
+  "bus": "sfx",
+  "dur": 1.124
+ },
+ "intro_title_sting": {
+  "src": "sfx/intro_title_sting",
+  "bus": "music",
+  "dur": 4.536
+ },
+ "intro_vo_braith_1": {
+  "src": "sfx/intro_vo_braith_1",
+  "bus": "vo",
+  "dur": 6.08
+ },
+ "intro_vo_braith_2": {
+  "src": "sfx/intro_vo_braith_2",
+  "bus": "vo",
+  "dur": 6.35
+ },
+ "intro_vo_news_main": {
+  "src": "sfx/intro_vo_news_main",
+  "bus": "vo",
+  "dur": 12.91
+ },
+ "intro_vo_news_tv": {
+  "src": "sfx/intro_vo_news_tv",
+  "bus": "vo",
+  "dur": 12.2
+ },
  "amb_wind": {
   "src": "amb/amb_wind",
   "bus": "ambience",
@@ -524,6 +611,34 @@ export const MANIFEST = {
   "loop": true,
   "loopLen": 12.0
  },
+ "intro_news_bed": {
+  "src": "amb/intro_news_bed",
+  "bus": "ambience",
+  "dur": 8.0,
+  "loop": true,
+  "loopLen": 8.0
+ },
+ "intro_distant_siren": {
+  "src": "amb/intro_distant_siren",
+  "bus": "ambience",
+  "dur": 8.0,
+  "loop": true,
+  "loopLen": 8.0
+ },
+ "intro_crowd_loop": {
+  "src": "amb/intro_crowd_loop",
+  "bus": "ambience",
+  "dur": 8.0,
+  "loop": true,
+  "loopLen": 8.0
+ },
+ "intro_tv_room_bed": {
+  "src": "amb/intro_tv_room_bed",
+  "bus": "ambience",
+  "dur": 8.0,
+  "loop": true,
+  "loopLen": 8.0
+ },
  "music_blackout": {
   "src": "music/music_blackout",
   "bus": "music",
@@ -552,5 +667,26 @@ export const MANIFEST = {
   "loop": true,
   "loopLen": 48.0
  }
+};
+export const ALIASES = {
+ "scada_relay": "intro_scada_relay",
+ "scada_fault": "intro_scada_fault",
+ "grid_hum_drop": "intro_grid_hum_drop",
+ "sector_thunk": "intro_sector_thunk",
+ "power_down_thunk": "intro_sector_thunk",
+ "news_anchor_bed": "intro_news_bed",
+ "news_bed": "intro_news_bed",
+ "distant_siren": "intro_distant_siren",
+ "crowd_loop": "intro_crowd_loop",
+ "crowd_unrest": "intro_crowd_loop",
+ "tv_room_bed": "intro_tv_room_bed",
+ "wraith_whine_soft": "intro_wraith_whine",
+ "crt_degauss": "intro_crt_degauss",
+ "tv_off": "intro_crt_degauss",
+ "title_sting": "intro_title_sting",
+ "braith_vo_1": "intro_vo_braith_1",
+ "braith_vo_2": "intro_vo_braith_2",
+ "news_vo_main": "intro_vo_news_main",
+ "news_vo_tv": "intro_vo_news_tv"
 };
 export default MANIFEST;

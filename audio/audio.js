@@ -1,7 +1,7 @@
 // ASHFALL: Truckee Meadows (Revision 2, Nevada) - audio manager (ES module; also exposes window.GameAudio).
 // Owner: audio. Zero dependencies. Every public method is a safe no-op if WebAudio is missing or fails.
 //
-//   import { GameAudio } from "../audio/audio.js?v=r9";
+//   import { GameAudio } from "../audio/audio.js";
 //   GameAudio.init();                       // attaches first-gesture unlock (iOS/Safari safe)
 //   GameAudio.play("gun_pistol");           // or a pool: GameAudio.play("footstep_snow")
 //   GameAudio.setListenerFromObject(camera);// each frame (three.js camera)
@@ -17,7 +17,7 @@
 //
 // See README.md for the full API.
 
-import { MANIFEST } from "./manifest.js?v=r9";
+import { MANIFEST, ALIASES } from "./manifest.js?v=r16.4";
 
 const BUSES = ["master", "sfx", "ambience", "music", "ui", "vo"];
 const DEFAULT_VOL = { master: 0.9, sfx: 0.9, ambience: 0.7, music: 0.55, ui: 0.7, vo: 1.0 };
@@ -38,7 +38,42 @@ const AMB_LAYERS = { wind: "amb_wind", blizzard: "amb_blizzard", fire: "amb_fire
   // Revision 2 seasonal layers (layer name -> loop). setLayer("cicadas", 0.4) etc. also works directly.
   summer_wind: "amb_summer_wind", cicadas: "amb_cicadas", stillness: "amb_stillness", autumn_wind: "amb_autumn_wind",
   dry_brush: "amb_dry_brush", fall_rain: "amb_fall_rain", sleet: "amb_sleet", subzero_creaks: "amb_subzero_creaks",
-  ash_hush: "amb_ash_hush", floodlight: "amb_floodlight_hum" };
+  ash_hush: "amb_ash_hush", floodlight: "amb_floodlight_hum",
+  news_bed: "intro_news_bed", distant_siren: "intro_distant_siren",
+  crowd_loop: "intro_crowd_loop", tv_room_bed: "intro_tv_room_bed" };
+
+// Day 0 Intro Cinematic (56s, story/cinematics/intro.md + js/intro.js) cue schedule
+export const INTRO_CUES = [
+  { t: 0.0,  beat: 1, action: "music",  cue: "blackout",           opts: { fade: 2.0, volume: 0.75 }, label: "Beat 1: blackout music fade-in" },
+  { t: 0.0,  beat: 1, action: "season", cue: "summer",             opts: { fade: 1.5, music: false, wind: true }, label: "Beat 1: late-summer wind" },
+  { t: 1.6,  beat: 1, action: "cue",    cue: "intro_scada_relay",  opts: { volume: 0.60 }, label: "Beat 1: SEA SCADA trip" },
+  { t: 2.9,  beat: 1, action: "cue",    cue: "intro_scada_relay",  opts: { volume: 0.62 }, label: "Beat 1: PDX SCADA trip" },
+  { t: 4.3,  beat: 1, action: "cue",    cue: "intro_scada_relay",  opts: { volume: 0.65 }, label: "Beat 1: SFO SCADA trip" },
+  { t: 5.5,  beat: 1, action: "cue",    cue: "intro_scada_relay",  opts: { volume: 0.68 }, label: "Beat 1: SAC SCADA trip" },
+  { t: 5.8,  beat: 1, action: "cue",    cue: "intro_grid_hum_drop",opts: { volume: 0.60 }, label: "Beat 1: 60Hz grid hum dying out" },
+  { t: 6.8,  beat: 1, action: "cue",    cue: "intro_scada_relay",  opts: { volume: 0.72 }, label: "Beat 1: LAS SCADA trip" },
+  { t: 8.1,  beat: 1, action: "cue",    cue: "intro_scada_fault",  opts: { volume: 0.70 }, label: "Beat 1: RNO/SPK fault trip" },
+  { t: 12.2, beat: 2, action: "cue",    cue: "intro_sector_thunk_1", opts: { volume: 0.65 }, label: "Beat 2: Sector 1 (West) drop" },
+  { t: 14.6, beat: 2, action: "cue",    cue: "intro_sector_thunk_2", opts: { volume: 0.75 }, label: "Beat 2: Sector 2 (Downtown) drop" },
+  { t: 14.8, beat: 2, action: "cue",    cue: "intro_vo_braith_1",    opts: { volume: 0.92 }, label: "Beat 2: Braith VO (casinos went dark)" },
+  { t: 17.2, beat: 2, action: "cue",    cue: "intro_sector_thunk_3", opts: { volume: 0.70 }, label: "Beat 2: Sector 3 (East) drop" },
+  { t: 19.6, beat: 2, action: "cue",    cue: "intro_sector_thunk_4", opts: { volume: 0.80 }, label: "Beat 2: Sector 4 (Sparks) drop" },
+  { t: 23.0, beat: 3, action: "cue",    cue: "intro_news_bed",     opts: { volume: 0.18, fade: 0.6 }, label: "Beat 3: Cable news RF static bed" },
+  { t: 23.0, beat: 3, action: "cue",    cue: "intro_distant_siren",opts: { volume: 0.26, fade: 1.2 }, label: "Beat 3: Distant 4th St siren loop" },
+  { t: 23.0, beat: 3, action: "cue",    cue: "intro_crowd_loop",   opts: { volume: 0.30, fade: 1.0 }, label: "Beat 3: Crowd/unrest loop" },
+  { t: 23.0, beat: 3, action: "layer",  cue: "fire",               opts: { volume: 0.20, fade: 1.2 }, label: "Beat 3: Burn barrel fire crackle" },
+  { t: 23.3, beat: 3, action: "cue",    cue: "intro_vo_news_main", opts: { volume: 0.90 }, label: "Beat 3: Female news anchor report" },
+  { t: 37.0, beat: 4, action: "stop_intro", cue: null,             opts: { fade: 0.5 }, label: "Beat 4: Cut street/broadcast layers" },
+  { t: 37.0, beat: 4, action: "layer",  cue: "fire",               opts: { volume: 0, fade: 0.5 }, label: "Beat 4: Stop burn barrel fire" },
+  { t: 37.0, beat: 4, action: "cue",    cue: "intro_tv_room_bed",  opts: { volume: 0.18, fade: 0.6 }, label: "Beat 4: Living-room CRT TV hum bed" },
+  { t: 37.2, beat: 4, action: "cue",    cue: "intro_vo_news_tv",   opts: { volume: 0.32, duck: false }, label: "Beat 4: Faint TV-filtered news anchor" },
+  { t: 41.5, beat: 4, action: "cue",    cue: "intro_wraith_whine", opts: { volume: 0.55 }, label: "Beat 4: Wraith soft whine" },
+  { t: 41.8, beat: 4, action: "cue",    cue: "intro_vo_braith_2",  opts: { volume: 0.92 }, label: "Beat 4: Braith VO (Carly / Wraith)" },
+  { t: 49.2, beat: 4, action: "cue",    cue: "intro_tv_room_bed",  opts: { volume: 0, fade: 0.06, stop: true }, label: "Beat 4: TV audio cut" },
+  { t: 49.2, beat: 4, action: "cue",    cue: "intro_crt_degauss",  opts: { volume: 0.75 }, label: "Beat 4: CRT degauss + power-off click" },
+  { t: 52.0, beat: 5, action: "cue",    cue: "intro_title_sting",  opts: { volume: 0.75 }, label: "Beat 5: ASHFALL title sting" },
+  { t: 56.0, beat: 5, action: "stop_intro", cue: null,             opts: { fade: 0.8 }, label: "Beat 5: Handoff cleanup" },
+];
 
 // ---------------------------------------------------------------------------------------------
 // Revision 2 (Nevada): seasons. Chapter -> season drives ambience beds, the "wind"/"blizzard" layer sounds
@@ -235,9 +270,26 @@ Object.assign(SYNTH, {
   wraith_husk_tell: (sr) => { const x = tone(sr, 1.2, 950, 1250, { decay: 0.8, amp: 0.3 }); for (let i = 0; i < x.length; i++) x[i] *= Math.sin(Math.PI * i / x.length) ** 2; return normalize(x, 0.3); },
   wraith_pant: (sr) => { const n = Math.floor(sr * 3), x = new Float32Array(n), r = rnd(41); for (let i = 0; i < n; i++) { const ph = (i / n * 8) % 1; x[i] = r() * Math.pow(Math.sin(Math.PI * ph), 2) * (ph < 0.5 ? 1 : 0.6); } onePoleHP(x, 700, sr); onePoleLP(x, 3500, sr); return normalize(x, 0.25); },
   power_hum_drop: (sr) => { const n = Math.floor(sr * 2.5), x = new Float32Array(n); let ph = 0; for (let i = 0; i < n; i++) { const t = i / sr, k = t < 0.8 ? 1 : Math.exp(-(t - 0.8) / 0.5); ph += 60 * (0.35 + 0.65 * k) / sr; x[i] = (Math.sin(2 * Math.PI * 2 * ph) + 0.5 * Math.sin(2 * Math.PI * ph)) * k * Math.min(1, t / 0.2); } return normalize(x, 0.3); },
+  intro_scada_relay: (sr, s) => normalize(mix(Math.floor(sr * 0.18), [noiseBurst(sr, 0.04, { lp: 7500, hp: 1800, decay: 0.008, seed: 81 + s })], [tone(sr, 0.05, 2200, 1400, { decay: 0.012, amp: 0.5 })]), 0.55),
+  intro_scada_fault: (sr) => normalize(mix(Math.floor(sr * 0.4), [tone(sr, 0.1, 480, 480, { type: "square", decay: 0.05, amp: 0.3 })], [tone(sr, 0.16, 480, 480, { type: "square", decay: 0.08, amp: 0.3 }), Math.floor(sr * 0.18)]), 0.5),
+  intro_grid_hum_drop: (sr) => { const n = Math.floor(sr * 4.5), x = new Float32Array(n); let ph = 0; for (let i = 0; i < n; i++) { const t = i / sr, k = t < 1.1 ? 1 : Math.exp(-(t - 1.1) / 1.0); ph += 60 * (0.2 + 0.8 * k) / sr; x[i] = (Math.sin(4 * Math.PI * ph) + 0.6 * Math.sin(2 * Math.PI * ph)) * k * Math.min(1, t / 0.25); } return normalize(x, 0.35); },
+  intro_sector_thunk: (sr, s) => normalize(mix(Math.floor(sr * 1.1), [tone(sr, 0.5, 105 - 6 * s, 30, { decay: 0.15 })], [noiseBurst(sr, 0.35, { lp: 900 + 300 * s, decay: 0.09, seed: 90 + s })]), 0.75),
+  intro_news_bed: (sr) => normalize(noiseLoop(sr, 6, { lp: 2200, hp: 400, gust: 0.5, seed: 95 }), 0.3),
+  intro_distant_siren: (sr) => { const n = sr * 8, x = new Float32Array(n); let ph = 0; for (let i = 0; i < n; i++) { const t = i / sr, f = 620 + 420 * (0.5 - 0.5 * Math.cos(4 * Math.PI * t / 8)); ph += 2 * Math.PI * f / sr; x[i] = Math.sin(ph) * 0.25; } return x; },
+  intro_crowd_loop: (sr) => normalize(noiseLoop(sr, 6, { lp: 1800, hp: 180, gust: 0.4, seed: 97 }), 0.3),
+  intro_tv_room_bed: (sr) => normalize(noiseLoop(sr, 6, { lp: 900, hp: 120, gust: 0.3, seed: 98 }), 0.22),
+  intro_wraith_whine: (sr) => SYNTH.wraith_whine(sr, 1),
+  intro_crt_degauss: (sr) => normalize(mix(Math.floor(sr * 0.7), [noiseBurst(sr, 0.02, { lp: 7000, hp: 1400, decay: 0.004, seed: 99 })], [tone(sr, 0.3, 120, 60, { decay: 0.08, amp: 0.6 })], [tone(sr, 0.35, 7000, 1400, { decay: 0.1, amp: 0.15 })]), 0.65),
+  intro_title_sting: (sr) => normalize(mix(Math.floor(sr * 3.8), [tone(sr, 3.5, 73.42, 73.42, { decay: 1.5, amp: 0.6 })], [tone(sr, 3.5, 110, 110, { decay: 1.5, amp: 0.4 })]), 0.55),
 });
 function synthFor(name) {
-  const rules = [[/^wraith_hollow_tell/, "wraith_hollow_tell"], [/^wraith_husk_tell/, "wraith_husk_tell"],
+  const rules = [[/^intro_scada_relay/, "intro_scada_relay"], [/^intro_scada_fault/, "intro_scada_fault"],
+    [/^intro_grid_hum_drop/, "intro_grid_hum_drop"], [/^intro_sector_thunk/, "intro_sector_thunk"],
+    [/^intro_news_bed/, "intro_news_bed"], [/^intro_distant_siren/, "intro_distant_siren"],
+    [/^intro_crowd_loop/, "intro_crowd_loop"], [/^intro_tv_room_bed/, "intro_tv_room_bed"],
+    [/^intro_wraith_whine/, "intro_wraith_whine"], [/^intro_crt_degauss/, "intro_crt_degauss"],
+    [/^intro_title_sting/, "intro_title_sting"],
+    [/^wraith_hollow_tell/, "wraith_hollow_tell"], [/^wraith_husk_tell/, "wraith_husk_tell"],
     [/^wraith_growl/, "wraith_growl"], [/^wraith_bark/, "wraith_bark"], [/^wraith_whine/, "wraith_whine"], [/^wraith_pant/, "wraith_pant"],
     [/^tallman_stalk/, "tallman_stalk"], [/^tallman_click/, "tallman_click"], [/^tallman_call/, "tallman_call"], [/^tallman_ambush/, "tallman_ambush"],
     [/^assim_human_call/, "assim_human_call"], [/^assim_human_stalk/, "assim_human_stalk"], [/^assim_human_lunge/, "assim_human_lunge"],
@@ -262,6 +314,10 @@ class AudioEngine {
     this.ok = true;            // flips false if WebAudio is unusable -> everything no-ops
     this.unlocked = false;
     this.manifest = { ...MANIFEST };
+    this.aliases = { ...ALIASES };
+    this._introLayers = new Set();
+    this._introHandles = new Set(); this._introVoHandles = new Set();
+    this._introGen = 0;
     this.baseUrl = new URL("./", import.meta.url).href;
     this.format = null;        // "ogg" | "m4a"
     this.buffers = new Map();  // name -> AudioBuffer
@@ -422,6 +478,7 @@ class AudioEngine {
   /** Decode one sound (or every member of a pool). Resolves to the AudioBuffer or null. */
   load(name) {
     if (!this.ok || !this.ctx) return Promise.resolve(null);
+    name = this.aliases[name] || name;
     if (this.pools.has(name)) return Promise.all(this.pools.get(name).map((n) => this.load(n)));
     if (this.buffers.has(name)) return Promise.resolve(this.buffers.get(name));
     if (this.loading.has(name)) return this.loading.get(name);
@@ -466,11 +523,12 @@ class AudioEngine {
   }
   /** Add a procedural sound at runtime: registerSynth("beep", (sr, seed, name) => Float32Array, {bus:"ui"}) */
   registerSynth(name, fn, meta = {}) { this.manifest[name] = { bus: "sfx", ...meta, synth: fn }; this._rebuildPools(); if (this.ctx) this.load(name); }
-  isReady(name) { return this.pools.has(name) ? this.pools.get(name).every((n) => this.buffers.has(n)) : this.buffers.has(name); }
+  isReady(name) { name = this.aliases[name] || name; return this.pools.has(name) ? this.pools.get(name).every((n) => this.buffers.has(n)) : this.buffers.has(name); }
   progress() { const t = Object.keys(this.manifest).length; return t ? (this.buffers.size + this.failed.size) / t : 1; }
 
   // ------------------------------------------------------------------ one-shots
   _resolve(name) {
+    name = this.aliases[name] || name;
     const pool = this.pools.get(name);
     if (!pool) return name;
     if (pool.length === 1) return pool[0];
@@ -701,7 +759,8 @@ class AudioEngine {
   // ------------------------------------------------------------------ ambience
   /** Set a looping ambience layer volume (0..1) with fade. layer: wind|blizzard|fire|war or any loop name. */
   setLayer(layer, vol, fade = 1.5, sound) {
-    const name = sound || AMB_LAYERS[layer] || layer;
+    const raw = sound || AMB_LAYERS[layer] || layer;
+    const name = this.aliases[raw] || raw;
     const L = this.amb[layer] || (this.amb[layer] = { name, target: 0, gain: null, src: null });
     if (sound && L.name !== sound && !L.src) L.name = sound;
     L.target = clamp(vol, 0, 1);
@@ -1156,14 +1215,88 @@ class AudioEngine {
     return { node: out, stop: () => {} };
   }
 
-  stopAll(fade = 0.2) { for (const v of [...this.voices]) v.stop(fade); this.stopVO(fade); this.stopAmbience(fade); this.stopMusic(fade); }
+  // ------------------------------------------------------------------ intro cinematic helpers
+  /** Preload all intro_* buffers immediately (lightweight, ~280-300 KB total per format). */
+  preloadIntro() {
+    if (!this.ok || !this.ctx) return Promise.resolve([]);
+    return Promise.all(Object.keys(this.manifest).filter((k) => k.startsWith("intro_")).map((k) => this.load(k)));
+  }
+  /**
+   * Play (or stop) an intro cinematic cue or loop by canonical name or alias (e.g. "intro_scada_relay",
+   * "scada_relay", "intro_news_bed", "crt_degauss", "title_sting"). Loops are managed as fadeable layers
+   * tracked for stopIntro(); one-shots auto-load & play if not yet decoded unless wait:false.
+   */
+  playIntroCue(name, o = {}) {
+    if (!this.ok) return null;
+    const canonical = this.aliases[name] || (this.manifest[name] || this.pools.has(name) ? name : (this.manifest["intro_" + name] || this.pools.has("intro_" + name) ? "intro_" + name : name));
+    const pool = this.pools.get(canonical);
+    const meta = this.manifest[pool ? pool[0] : canonical];
+    if (!meta) return null;
+    if (meta.loop) {
+      const layer = "intro_" + canonical;
+      if (o.stop || (o.volume != null && o.volume <= 0.001)) {
+        this.setLayer(layer, 0, o.fade ?? 0.5, canonical);
+        this._introLayers.delete(layer);
+        return null;
+      }
+      this._introLayers.add(layer);
+      this.setLayer(layer, o.volume ?? 0.55, o.fade ?? 0.6, canonical);
+      return this.amb[layer] || null;
+    }
+    const gen = this._introGen;
+    const go = () => {
+      if (gen !== this._introGen) return null;
+      const h = this.play(canonical, o);
+      if (h) {
+        this._introHandles.add(h);
+        const isVo = meta.bus === "vo" && o.duck !== false;
+        if (isVo) {
+          this._introVoHandles = this._introVoHandles || new Set();
+          this._introVoHandles.add(h);
+          this._introDuckUpdate();
+        }
+        const prev = h.source.onended;
+        h.source.onended = () => {
+          this._introHandles.delete(h);
+          if (isVo) { this._introVoHandles?.delete(h); this._introDuckUpdate(); }
+          prev?.();
+        };
+      }
+      return h;
+    };
+    const h = go();
+    if (!h && o.wait !== false && this.ctx && this.unlocked) {
+      this.load(canonical).then(() => { if (gen === this._introGen) go(); });
+    }
+    return h;
+  }
+  _introDuckUpdate() {
+    if (!this.ctx) return;
+    const active = !!(this._introVoHandles && this._introVoHandles.size > 0);
+    this.duckMusic(active, 0.45, 0.25);
+    if (this.voDuck?.ambience) {
+      this.voDuck.ambience.gain.setTargetAtTime(active ? 0.52 : 1, this.ctx.currentTime, active ? 0.08 : 0.22);
+    }
+  }
+  /** Stop all active intro loops & one-shots (e.g. on SKIP >> or handoff to Ch1). */
+  stopIntro(fade = 0.6) {
+    this._introGen++;
+    for (const l of [...this._introLayers]) this.setLayer(l, 0, fade);
+    this._introLayers.clear();
+    for (const h of [...this._introHandles]) { try { h.stop(fade); } catch (_) {} }
+    this._introHandles.clear();
+    this._introVoHandles?.clear();
+    this._introDuckUpdate();
+  }
+
+  stopAll(fade = 0.2) { this.stopIntro(fade); for (const v of [...this.voices]) v.stop(fade); this.stopVO(fade); this.stopAmbience(fade); this.stopMusic(fade); }
   list() { return Object.keys(this.manifest); }
   poolNames() { return [...this.pools.keys()]; }
 }
 
 // ---------------------------------------------------------------------------------------------
 // Drop-in replacement for the prototype's js/audio.js `AudioBus` (same method names),
-// so the swap is one import line:  import { AudioBusCompat as AudioBus } from "../audio/audio.js?v=r9";
+// so the swap is one import line:  import { AudioBusCompat as AudioBus } from "../audio/audio.js";
 // ---------------------------------------------------------------------------------------------
 export class AudioBusCompat {
   constructor(engine = GameAudio) { this.a = engine; if (!engine._listening) engine.init(); }
@@ -1294,6 +1427,9 @@ export function attachAshfallAudio(ctx = {}) {
     stopCreature(t, f) { A.stopCreature(t, f); return true; },
     playWraith(ev, o) { return A.playWraith(ev, o); },
     playMimic(borrow, o) { return A.playMimic(borrow, o); },
+    playIntroCue(name, o) { return A.playIntroCue(name, o); },
+    stopIntro(f) { A.stopIntro(f); return true; },
+    preloadIntro() { return A.preloadIntro(); },
   };
   return api;
 }

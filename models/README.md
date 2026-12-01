@@ -637,3 +637,34 @@ Two leftover provisional ceiling ids, now on `arch_atlas` (existing swatches onl
 | `arch_ceiling_fixture_broken` | 142 | 1.146 × 0.280 × 0.700 | min y = 0 at the hanging shade tip; canopy at the top is the attach | y = 3.15 (interiors also apply tiltZ ±0.22) |
 
 No colliders, 1 material, InstancedMesh-ready. Variants: the hanging-wires mesh is already a 4-drop bundle of mixed lengths (~0.6–1.2 m) so a second id was not added. Previews: `previews/arch_ceiling_props.png`, `previews/arch_ceiling_in_context.png`.
+
+## Intro cinematic assets (`tools/intro_assets.py`, `tools/build_rigged.py`, `tools/intro_register.py`)
+
+Assets for the intro cinematic (`js/intro.js`, `story/cinematics/intro.md`). Originals of the two re-exported characters are
+in `/workspace/ashfall_rig_backup/pre_intro/`; every other GLB is byte-identical to the pre-intro snapshot (`pre_intro_sha256.txt`).
+
+| asset | file | tris | notes |
+|---|---|---|---|
+| Braith (rigged) | `characters/braith_summer.glb` | 1024 | **same id, now rigged** (18 bones, palette + cap_palette). Clips `idle` 4.0 s, `walk` 0.92 s, `sit_rifle` 4.0 s |
+| Wraith | `creatures/wraith_malinois.glb` | 679 | mesh/skin/`idle`/`walk`/`trot`/`sit` unchanged (bit-identical); new `lie_down` 3.2 s (loop), `lie_transition` 0.9 s (sit -> lie, one-shot) |
+| AR-15 | `props/ar15_prop.glb` | 217 | 0.82 m, 1 palette material, origin at the pistol-grip tang, +Z muzzle |
+| CRT TV + stand | `arch/arch_crt_tv.glb` | 208 | separate `screen` mesh (own material `tv_screen`, UV 0..1) |
+| neon casino sign | `arch/arch_neon_sign.glb` | 98 | "SIERRA CASINO", broken letters |
+| neon motel blade | `arch/arch_neon_sign_motel.glb` | 76 | "SAGE MOTEL / VACANCY" |
+| neon vacancy | `arch/arch_neon_sign_vacancy.glb` | 40 | "NO VACANCY" (dead "NO") |
+
+**Braith `sit_rifle`** - seated on `arch_couch` (cushion top y 0.54). Place Braith at couch-local `(-0.27, 0, +0.06)`, `rotation.y = 0.14` (intro.js: couch `(-0.35,0,-1.42)` -> Braith `(-0.62,0,-1.36)`).
+Hips bone: bind `(0, 0.93, -0.004)` -> sit `(0, 0.66, 0.021)` (offset `(0, -0.27, +0.025)`, pitch -8 deg); the root bone never moves (no root motion); feet planted at z ~ +0.40; breathing +-1 deg in spine/chest/neck/head.
+Rifle: `attachBraithRifle(braith, loader)` adds `ar15_prop` as a child of Braith's root at `INTRO.rifle` (position `(-0.0958, 0.7129, 0.2455)`, Euler `(0.252, 1.3597, 0)` order `YXZ`; muzzle points to Braith's left / +X, slightly down). Hand targets: R `(-0.145, 0.665, 0.235)`, L `(0.135, 0.68, 0.295)` in Braith-root space.
+`playClip(mx, braith, 'sit_rifle', { fade: 0 })`. Do not `fitToGround` the seated model (min y is the feet, hips are lowered by the clip): use scale 1, y 0.
+The old static `braith_summer.glb` (and `poseBraithSeated`, which bends geometry) is replaced: the intro can drop the runtime posing.
+`setCapVisible(/^cap/)` and `attachMask` still work (cap = separate `cap_palette` primitive, mask anchor unchanged apart from the upright-posture shift of the head).
+
+**Wraith `lie_down`** - sphinx pose: head up, forelegs on the floor, hind legs folded, tail resting, subtle breathing; in place, min y = 0 (bounds ~0.32 x 0.55 x 1.25 m, 0.55 m high).
+`lie_transition` goes sit -> lie in 0.9 s (play with `loop: false`; it clamps on the final lie pose, which matches `lie_down` frame 0 to within the IK solve; the render shows no visible pop), then crossfade to `lie_down`. **Do not `fitToGround(wraith, 0.82)`** when lying: it rescales by the current pose height; use scale 1.
+
+**CRT screen** - `setCrtScreen(tv, canvasOrVideoTexture)` (`registry.js`); node name `screen`; screen centre `(0, 0.855, 0.195)`, 0.60 x 0.41 m, faces +Z; the TV must be rotated `Math.PI` to face -Z in the intro (position `(-0.25, 0, 1.15)`). Collider: box 0.96 x 1.275 x 0.52 (stand top 0.56; the CRT sits on it).
+
+**Neon** - nodes `neon_primary` / `neon_accent` carry `emissiveTexture` (letter masks, alphaMode MASK); `makeNeonSign(sign).set(p, a)` clones the materials per instance for flicker. Designed for 20-30 m distance at scale 1.2-2.0 in a 9:16 skyline. Note `window_intact` is an opaque painted pane, so neon is only seen outside / through an opening.
+
+Previews (headless WebKit, 0 console/WebGL errors, `tools/render_intro.py`): `previews/intro_braith_sit.png`, `previews/intro_wraith_lie.png`, `previews/intro_props.png`, `previews/intro_scene.png`.

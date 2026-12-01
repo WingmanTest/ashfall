@@ -13,7 +13,8 @@
     "env_models": 21,
     "env_textures": 17,
     "arch_models": 119,
-    "arch_textures": 37
+    "arch_textures": 37,
+    "intro": 5
   },
   "conventions": {
     "up": "+Y",
@@ -55,7 +56,8 @@
       "civ_elder",
       "trader_wanderer",
       "scavenger_runner",
-      "guard_trooper"
+      "guard_trooper",
+      "braith_summer"
     ],
     "humanoid_bones": [
       "root",
@@ -110,10 +112,24 @@
       "idle<->walk": 0.25,
       "walk<->run": 0.2,
       "walk<->trot": 0.2,
-      "any->sit": 0.4
+      "any->sit": 0.4,
+      "idle->sit_rifle": 0.4,
+      "sit->lie_transition->lie_down": [
+        0.0,
+        0.0
+      ]
     },
     "skinning": "max 3 influences (normalized UNSIGNED_BYTE weights), props rigid to one bone",
-    "clone": "use registry cloneModel()/loadModel() (SkeletonUtils.clone equivalent) - never Object3D.clone() for rigged models"
+    "clone": "use registry cloneModel()/loadModel() (SkeletonUtils.clone equivalent) - never Object3D.clone() for rigged models",
+    "intro_clips": {
+      "braith_summer": {
+        "sit_rifle": "loop 4.0 s, in place"
+      },
+      "wraith_malinois": {
+        "lie_down": "loop 3.2 s",
+        "lie_transition": "one-shot 0.9 s"
+      }
+    }
   },
   "models": [
     {
@@ -185,10 +201,10 @@
       "category": "character",
       "tris": 1024,
       "vertices": 3072,
-      "bytes": 88584,
+      "bytes": 170872,
       "bounds": [
         0.5828,
-        1.803,
+        1.8246,
         0.5421
       ],
       "min": [
@@ -198,7 +214,7 @@
       ],
       "max": [
         0.2781,
-        1.803,
+        1.8246,
         0.2612
       ],
       "pivot": "ground-center (min y = 0)",
@@ -209,9 +225,9 @@
         650,
         1050
       ],
-      "materials": 18,
+      "materials": 2,
       "textures": 1,
-      "nodes": 1,
+      "nodes": 20,
       "chapters": [
         1,
         2
@@ -219,8 +235,76 @@
       "replaces": [
         "player placeholder humanoid"
       ],
-      "notes": "Braith Pearce, Ch01 heat wave: faded tan ball cap worn backwards (snapback strap on the forehead), medium-long faceted dark beard, dark-ink aviation/desert sleeve tattoos on both bare arms (64 px NEAREST), charcoal-olive tee with rolled sleeves, slate jeans with cuffs, grey low-tops with off-white soles, canvas satchel on the right hip, leather belt.",
-      "wave": 1
+      "notes": "Braith Pearce, Ch01 heat wave: faded tan ball cap worn backwards (snapback strap on the forehead), medium-long faceted dark beard, dark-ink aviation/desert sleeve tattoos on both bare arms (64 px NEAREST), charcoal-olive tee with rolled sleeves, slate jeans with cuffs, grey low-tops with off-white soles, canvas satchel on the right hip, leather belt. [intro] Rigged on the 18-bone humanoid (same id): clips idle/walk/sit_rifle; cap is a separate cap_palette primitive; tattoos on a 128 px atlas.",
+      "wave": 1,
+      "rigged": true,
+      "skeleton": "humanoid",
+      "bones": 18,
+      "clips": [
+        "idle",
+        "walk",
+        "sit_rifle"
+      ],
+      "clipDurations": {
+        "idle": 4.0,
+        "walk": 0.92,
+        "sit_rifle": 4.0
+      },
+      "walkSpeed": 0.945,
+      "drawCalls": 2,
+      "intro": {
+        "sit_rifle": {
+          "loop": true,
+          "rootMotion": false,
+          "durationS": 4.0,
+          "keys": 31,
+          "seatTopY": 0.54,
+          "seatSource": "arch_couch cushion top (y 0.42..0.54)",
+          "hipsBone": {
+            "bindPos": [
+              0.0,
+              0.93,
+              -0.004
+            ],
+            "sitPos": [
+              0.0,
+              0.66,
+              0.021
+            ],
+            "offset": [
+              0.0,
+              -0.27,
+              0.025
+            ],
+            "pitchDeg": -8,
+            "note": "hips joint sits 0.12 m above the cushion (thigh joints at y 0.635), buttocks rest on y 0.54; root bone never moves"
+          },
+          "feet": "planted on the floor at z ~ +0.405 / +0.38 (model-local), knees ~ at the cushion front edge",
+          "couchPlacement": {
+            "couchLocal": [
+              -0.27,
+              0.0,
+              0.06
+            ],
+            "yaw": 0.14,
+            "world(intro.js)": "couch (-0.35,0,-1.42) -> Braith position (-0.62, 0, -1.36), rotation.y 0.14, scale 1"
+          },
+          "breathing": "spine/chest/neck/head +-1 deg, 4 s period (first key == last key)",
+          "handTargetsRootSpace": {
+            "R": [
+              -0.145,
+              0.665,
+              0.235
+            ],
+            "L": [
+              0.135,
+              0.68,
+              0.295
+            ]
+          }
+        },
+        "rifle": "props/ar15_prop.glb (attachBraithRifle)"
+      }
     },
     {
       "id": "braith_mcu2p_mask",
@@ -308,7 +392,7 @@
       "category": "creature",
       "tris": 679,
       "vertices": 2037,
-      "bytes": 148344,
+      "bytes": 176984,
       "bounds": [
         0.2673,
         0.872,
@@ -358,7 +442,9 @@
         "idle",
         "walk",
         "trot",
-        "sit"
+        "sit",
+        "lie_down",
+        "lie_transition"
       ],
       "drawCalls": 1,
       "materials_merged_from": 7,
@@ -367,11 +453,18 @@
         "idle": 3.0,
         "walk": 0.56,
         "trot": 0.4,
-        "sit": 3.0
+        "sit": 3.0,
+        "lie_down": 3.2,
+        "lie_transition": 0.9
       },
       "walkSpeed": 0.979,
       "trotSpeed": 2.065,
-      "wave": 1
+      "wave": 1,
+      "intro": {
+        "lie_down": "loop 3.2 s, sphinx, head up, breathing, in place, min y 0",
+        "lie_transition": "one-shot 0.9 s sit -> lie (clampWhenFinished)",
+        "unchanged": "mesh, skin, textures and idle/walk/trot/sit are bit-identical to pre_intro/wraith_malinois.glb"
+      }
     },
     {
       "id": "sparks_tract_house",
@@ -2007,6 +2100,308 @@
         "deputy",
         "checkpoint"
       ]
+    },
+    {
+      "id": "ar15_prop",
+      "path": "props/ar15_prop.glb",
+      "category": "prop",
+      "tris": 217,
+      "vertices": 651,
+      "bytes": 22696,
+      "bounds": [
+        0.0535,
+        0.273,
+        0.822
+      ],
+      "min": [
+        -0.0255,
+        -0.178,
+        -0.272
+      ],
+      "max": [
+        0.028,
+        0.095,
+        0.55
+      ],
+      "pivot": "ground-center (min y = 0)",
+      "facing": "+Z",
+      "up": "+Y",
+      "units": "meters",
+      "materials": 1,
+      "materialNames": [
+        "palette"
+      ],
+      "textures": 2,
+      "nodes": 1,
+      "chapters": [
+        1
+      ],
+      "wave": 3,
+      "intro": true,
+      "budget": [
+        150,
+        300
+      ],
+      "drawCalls": 1,
+      "notes": "+Z muzzle, +Y up, +X left; origin = pistol-grip top / lower-receiver tang; stock rear z -0.272, muzzle tip z +0.550",
+      "attach": "registry.attachBraithRifle(braith, loader): child of Braith ROOT (not a bone) at position/euler from INTRO.rifle (rotation order YXZ). The sit_rifle hand targets are fixed in root space, so no per-frame work; the clip moves hands < 3 mm.",
+      "gripPoints": {
+        "pistolGrip(hand_R)": [
+          0.0,
+          -0.06,
+          -0.04
+        ],
+        "handguard(hand_L)": [
+          0.0,
+          0.028,
+          0.24
+        ]
+      }
+    },
+    {
+      "id": "arch_crt_tv",
+      "path": "arch/arch_crt_tv.glb",
+      "category": "prop",
+      "tris": 208,
+      "vertices": 624,
+      "bytes": 39052,
+      "bounds": [
+        0.96,
+        1.2751,
+        0.52
+      ],
+      "min": [
+        -0.48,
+        0.0,
+        -0.26
+      ],
+      "max": [
+        0.48,
+        1.2751,
+        0.26
+      ],
+      "pivot": "ground-center (min y = 0)",
+      "facing": "+Z",
+      "up": "+Y",
+      "units": "meters",
+      "materials": 2,
+      "materialNames": [
+        "tv_body",
+        "tv_screen"
+      ],
+      "textures": 2,
+      "nodes": 3,
+      "chapters": [
+        1
+      ],
+      "wave": 3,
+      "intro": true,
+      "budget": [
+        150,
+        400
+      ],
+      "drawCalls": 2,
+      "parts": [
+        "main",
+        "screen"
+      ],
+      "screen": {
+        "node": "screen",
+        "material": "tv_screen",
+        "size": [
+          0.6,
+          0.41
+        ],
+        "centre": [
+          0.0,
+          0.855,
+          0.195
+        ],
+        "uv": "0..1 (PlaneGeometry orientation: u left->right, v bottom->top; flipY canvas/video textures show upright)",
+        "geometry": "curved 12-tri glass, 1.8 cm bulge",
+        "helper": "registry.setCrtScreen(tv, canvasTexture) swaps in a per-instance MeshBasicMaterial"
+      },
+      "collider": {
+        "box": {
+          "min": [
+            -0.48,
+            0.0,
+            -0.26
+          ],
+          "max": [
+            0.48,
+            1.275,
+            0.26
+          ]
+        },
+        "note": "footprint equals Prime's tvStand box 0.96 x 0.52; stand top 0.56"
+      },
+      "notes": "Late-90s CRT on a wood TV stand with VCR; screen mesh separate for CanvasTexture/VideoTexture. Own materials (not arch_atlas)."
+    },
+    {
+      "id": "arch_neon_sign",
+      "path": "arch/arch_neon_sign.glb",
+      "category": "prop",
+      "tris": 98,
+      "vertices": 294,
+      "bytes": 17636,
+      "bounds": [
+        3.4,
+        1.57,
+        0.46
+      ],
+      "min": [
+        -1.7,
+        0.0,
+        -0.16
+      ],
+      "max": [
+        1.7,
+        1.57,
+        0.3
+      ],
+      "pivot": "ground-center (min y = 0)",
+      "facing": "+Z",
+      "up": "+Y",
+      "units": "meters",
+      "materials": 3,
+      "materialNames": [
+        "frame",
+        "neon_primary",
+        "neon_accent"
+      ],
+      "textures": 5,
+      "nodes": 4,
+      "chapters": [
+        1
+      ],
+      "wave": 3,
+      "intro": true,
+      "budget": [
+        30,
+        120
+      ],
+      "drawCalls": 3,
+      "parts": [
+        "frame",
+        "neon_primary",
+        "neon_accent"
+      ],
+      "neonNodes": [
+        "neon_primary",
+        "neon_accent"
+      ],
+      "notes": "SIERRA CASINO (broken letters); emissiveTexture + alphaMode MASK, doubleSided; own materials (not arch_atlas)."
+    },
+    {
+      "id": "arch_neon_sign_motel",
+      "path": "arch/arch_neon_sign_motel.glb",
+      "category": "prop",
+      "tris": 76,
+      "vertices": 228,
+      "bytes": 15752,
+      "bounds": [
+        1.464,
+        2.7,
+        0.51
+      ],
+      "min": [
+        -0.864,
+        0.0,
+        -0.24
+      ],
+      "max": [
+        0.6,
+        2.7,
+        0.27
+      ],
+      "pivot": "ground-center (min y = 0)",
+      "facing": "+Z",
+      "up": "+Y",
+      "units": "meters",
+      "materials": 3,
+      "materialNames": [
+        "frame",
+        "neon_primary",
+        "neon_accent"
+      ],
+      "textures": 5,
+      "nodes": 4,
+      "chapters": [
+        1
+      ],
+      "wave": 3,
+      "intro": true,
+      "budget": [
+        30,
+        120
+      ],
+      "drawCalls": 3,
+      "parts": [
+        "frame",
+        "neon_primary",
+        "neon_accent"
+      ],
+      "neonNodes": [
+        "neon_primary",
+        "neon_accent"
+      ],
+      "notes": "SAGE MOTEL / VACANCY blade sign (broken letters); emissiveTexture + alphaMode MASK, doubleSided; own materials (not arch_atlas)."
+    },
+    {
+      "id": "arch_neon_sign_vacancy",
+      "path": "arch/arch_neon_sign_vacancy.glb",
+      "category": "prop",
+      "tris": 40,
+      "vertices": 120,
+      "bytes": 11696,
+      "bounds": [
+        2.4,
+        0.78,
+        0.245
+      ],
+      "min": [
+        -1.2,
+        0.0,
+        0.0
+      ],
+      "max": [
+        1.2,
+        0.78,
+        0.245
+      ],
+      "pivot": "ground-center (min y = 0)",
+      "facing": "+Z",
+      "up": "+Y",
+      "units": "meters",
+      "materials": 3,
+      "materialNames": [
+        "frame",
+        "neon_primary",
+        "neon_accent"
+      ],
+      "textures": 5,
+      "nodes": 4,
+      "chapters": [
+        1
+      ],
+      "wave": 3,
+      "intro": true,
+      "budget": [
+        30,
+        120
+      ],
+      "drawCalls": 3,
+      "parts": [
+        "frame",
+        "neon_primary",
+        "neon_accent"
+      ],
+      "neonNodes": [
+        "neon_primary",
+        "neon_accent"
+      ],
+      "notes": "NO VACANCY (dead NO); emissiveTexture + alphaMode MASK, doubleSided; own materials (not arch_atlas)."
     }
   ],
   "env": {
@@ -20585,5 +20980,203 @@
         "notes": "Dust-mote sprite for THREE.Points (makeArchDust): 1 draw call for every mote in a room."
       }
     ]
+  },
+  "intro": {
+    "note": "Intro cinematic assets (r17). Static props use their own materials (NOT the shared arch atlas): load them with registry.loadModel(id, loader) (MODEL_CATALOG), not loadArchModel. The two characters keep their ids; originals are backed up in /workspace/ashfall_rig_backup/pre_intro/.",
+    "braith_summer": {
+      "rig": "18-bone humanoid, upright posture, bind pose = approved standing pose; 2 primitives: palette (body) + cap_palette (cap, so setCapVisible(/^cap/) still works)",
+      "clips": {
+        "idle": 4.0,
+        "walk": 0.92,
+        "sit_rifle": 4.0
+      },
+      "sit_rifle": {
+        "loop": true,
+        "rootMotion": false,
+        "durationS": 4.0,
+        "keys": 31,
+        "seatTopY": 0.54,
+        "seatSource": "arch_couch cushion top (y 0.42..0.54)",
+        "hipsBone": {
+          "bindPos": [
+            0.0,
+            0.93,
+            -0.004
+          ],
+          "sitPos": [
+            0.0,
+            0.66,
+            0.021
+          ],
+          "offset": [
+            0.0,
+            -0.27,
+            0.025
+          ],
+          "pitchDeg": -8,
+          "note": "hips joint sits 0.12 m above the cushion (thigh joints at y 0.635), buttocks rest on y 0.54; root bone never moves"
+        },
+        "feet": "planted on the floor at z ~ +0.405 / +0.38 (model-local), knees ~ at the cushion front edge",
+        "couchPlacement": {
+          "couchLocal": [
+            -0.27,
+            0.0,
+            0.06
+          ],
+          "yaw": 0.14,
+          "world(intro.js)": "couch (-0.35,0,-1.42) -> Braith position (-0.62, 0, -1.36), rotation.y 0.14, scale 1"
+        },
+        "breathing": "spine/chest/neck/head +-1 deg, 4 s period (first key == last key)",
+        "handTargetsRootSpace": {
+          "R": [
+            -0.145,
+            0.665,
+            0.235
+          ],
+          "L": [
+            0.135,
+            0.68,
+            0.295
+          ]
+        }
+      },
+      "crossfade": "idle -> sit_rifle 0.4 s (or fade 0 for a cut). Standing -> seated pop is hidden by the fade; hips drop 0.27 m"
+    },
+    "ar15_prop": {
+      "path": "props/ar15_prop.glb",
+      "tris": 217,
+      "bounds": [
+        0.056,
+        0.273,
+        0.822
+      ],
+      "material": "1 palette-atlas material (64 px, NEAREST)",
+      "axes": "+Z muzzle, +Y up, +X left; origin = pistol-grip top / lower-receiver tang; stock rear z -0.272, muzzle tip z +0.550",
+      "gripPointsRifleSpace": {
+        "pistolGrip(hand_R)": [
+          0.0,
+          -0.06,
+          -0.04
+        ],
+        "handguard(hand_L)": [
+          0.0,
+          0.028,
+          0.24
+        ]
+      },
+      "attach": "registry.attachBraithRifle(braith, loader): child of Braith ROOT (not a bone) at position/euler from INTRO.rifle (rotation order YXZ). The sit_rifle hand targets are fixed in root space, so no per-frame work; the clip moves hands < 3 mm.",
+      "attachBoneAlternative": "to carry it standing, parent to hand_R with rifle.position = (0, 0.06, 0.04)-ish and rotate +Z toward the fingers; not authored"
+    },
+    "arch_crt_tv": {
+      "path": "arch/arch_crt_tv.glb",
+      "tris": 208,
+      "triSplit": {
+        "main(tv_body)": 196,
+        "screen(tv_screen)": 12
+      },
+      "bounds": [
+        0.96,
+        1.275,
+        0.52
+      ],
+      "pivot": "y = 0 ground, x/z centred",
+      "facing": "+Z (screen side); intro.js faces the TV at -Z so use rotation.y = Math.PI",
+      "collider": {
+        "box": {
+          "min": [
+            -0.48,
+            0.0,
+            -0.26
+          ],
+          "max": [
+            0.48,
+            1.275,
+            0.26
+          ]
+        },
+        "note": "footprint equals Prime's tvStand box 0.96 x 0.52; stand top 0.56"
+      },
+      "screen": {
+        "node": "screen",
+        "material": "tv_screen",
+        "size": [
+          0.6,
+          0.41
+        ],
+        "centre": [
+          0.0,
+          0.855,
+          0.195
+        ],
+        "uv": "0..1 (PlaneGeometry orientation: u left->right, v bottom->top; flipY canvas/video textures show upright)",
+        "geometry": "curved 12-tri glass, 1.8 cm bulge",
+        "helper": "registry.setCrtScreen(tv, canvasTexture) swaps in a per-instance MeshBasicMaterial"
+      },
+      "intro.js equivalent": "TV position (-0.25, 0, 1.15) rotation.y PI replaces tvStand + tvCabinet + the PlaneGeometry screen (screen face at z 0.94, Prime had 0.885)"
+    },
+    "neon_signs": {
+      "ids": {
+        "arch_neon_sign": {
+          "tris": 98,
+          "text": "SIERRA CASINO (broken letters)",
+          "bounds": [
+            3.4,
+            1.57,
+            0.46
+          ]
+        },
+        "arch_neon_sign_motel": {
+          "tris": 76,
+          "text": "SAGE MOTEL / VACANCY blade sign (broken letters)",
+          "bounds": [
+            1.464,
+            2.7,
+            0.51
+          ]
+        },
+        "arch_neon_sign_vacancy": {
+          "tris": 40,
+          "text": "NO VACANCY (dead NO)",
+          "bounds": [
+            2.4,
+            0.78,
+            0.245
+          ]
+        }
+      },
+      "pivot": "y = 0 bottom, x centred on the board (motel blade sign: x centre of the board, pole stub off-centre), faces +Z",
+      "nodes": {
+        "frame": "dark backing + posts (diffuse, unlit)",
+        "neon_primary": "emissive letters/tubes: emissiveTexture, emissiveFactor 1, alphaMode MASK 0.5, doubleSided",
+        "neon_accent": "second colour group (borders/arrows) so the two groups can flicker independently"
+      },
+      "helper": "registry.makeNeonSign(sign).set(primary, accent) clones the materials per instance; drive emissiveIntensity 0..~2 (0.1 = dead tube)",
+      "skyline": "author scale ~1.2-2.0 at 20-30 m for a 9:16 view; letters stay readable"
+    },
+    "attach": {
+      "couchSeatY": 0.54,
+      "braithOnCouch": {
+        "couchLocal": [
+          -0.27,
+          0.0,
+          0.06
+        ],
+        "yaw": 0.14,
+        "note": "Prime's intro.js placement: couch (-0.35,0,-1.42) -> Braith (-0.62,0,-1.36) rotY 0.14 (couch-local x -0.27, z +0.06 = left cushion)"
+      },
+      "rifle": {
+        "position": [
+          -0.0958,
+          0.7129,
+          0.2455
+        ],
+        "euler": [
+          0.252,
+          1.3597,
+          0.0
+        ],
+        "order": "YXZ"
+      }
+    }
   }
 }

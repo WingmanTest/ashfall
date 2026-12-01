@@ -1,12 +1,12 @@
-import { CFG } from "./config.js?v=r16.3";
+import { CFG } from "./config.js?v=r16.4";
 import {
   GEAR_SLOTS, WEAPON_SLOTS, ALL_SLOTS, SLOT_LABELS, SLOT_COLORS,
   itemSlot, combinedInsulation, combinedWetResist, carryState,
   resolveDollLayers, wearItem, removeGear, emptyGear, canAddWeight,
-} from "./equipment.js?v=r16.3";
-import { mountDoll3D, stopDoll3D, doll3DWasDrag } from "./doll3d.js?v=r16.3";
-import { renderQuestLogHtml } from "./questTrack.js?v=r16.3";
-import { chapterHeading } from "./save.js?v=r16.3";
+} from "./equipment.js?v=r16.4";
+import { mountDoll3D, stopDoll3D, doll3DWasDrag } from "./doll3d.js?v=r16.4";
+import { renderQuestLogHtml, setTrackedObjective } from "./questTrack.js?v=r16.4";
+import { chapterHeading } from "./save.js?v=r16.4";
 
 export function isDrinkable(id, def) {
   if (!def && !id) return false;
@@ -180,8 +180,15 @@ function renderQuestTab(game, panel) {
   panel.querySelectorAll(".q-card").forEach((btn) => {
     btn.addEventListener("pointerup", (e) => {
       e.preventDefault();
-      if (!btn.classList.contains("is-done")) return;
-      btn.classList.toggle("is-collapsed");
+      if (btn.classList.contains("is-done")) {
+        btn.classList.toggle("is-collapsed");
+        return;
+      }
+      const id = btn.dataset.qid || btn.dataset.quest;
+      if (!id) return;
+      setTrackedObjective(game, id);
+      game.hud?.say?.("Now tracking: " + (btn.querySelector(".q-title span")?.textContent || "quest"));
+      renderQuestTab(game, panel);
     });
   });
 }
@@ -254,11 +261,14 @@ export function openCharacterSheet(game, panel, tab = "bag") {
     <div class="char-bottom">
       <div class="satchel-label">SATCHEL</div>
       <div class="satchel" id="satchel">${cells || '<div class="empty">The bag is empty.</div>'}</div>
+      <div class="inv-desc empty" id="inv-desc">Select an item.</div>
       <div class="inv-actions">
         <button data-a="use" id="inv-use">USE</button>
         <button data-a="equip">EQUIP</button>
+        <button data-a="drop" id="inv-drop">DROP</button>
         <button data-a="close">CLOSE</button>
       </div>
+      <div class="inv-drop" id="inv-drop-qty" hidden></div>
     </div>
     <div id="inv-ghost" class="inv-ghost" hidden></div>
     <div id="inv-picker" class="inv-picker" hidden></div>
@@ -285,11 +295,24 @@ export function openCharacterSheet(game, panel, tab = "bag") {
   bindSheetTabs(game, panel, "bag");
 
   let selected = null;
+  const descBox = panel.querySelector("#inv-desc");
+  const qtyBox = panel.querySelector("#inv-drop-qty");
+  const hideQty = () => { if (qtyBox) qtyBox.hidden = true; };
   const selectCell = (id) => {
     selected = id;
+    hideQty();
     panel.querySelectorAll(".cell").forEach((c) => c.classList.toggle("on", c.dataset.id === id));
     const useBtn = panel.querySelector("#inv-use, [data-a='use']");
     if (useBtn) useBtn.textContent = isDrinkable(id, items[id] || {}) ? "DRINK" : "USE";
+    const def = items[id] || {};
+    if (descBox) {
+      const name = def.name || id;
+      const body = def.desc || def.description || def.note || "";
+      const kg = def.weight_kg ?? def.weight;
+      const meta = Number.isFinite(kg) ? `${kg} kg` : "";
+      descBox.classList.toggle("empty", !body);
+      descBox.textContent = body ? `${name}${meta ? " · " + meta : ""}\n${body}` : `${name}${meta ? " · " + meta : ""}`;
+    }
   };
 
   panel.querySelectorAll(".cell").forEach((cell) => {
@@ -392,6 +415,28 @@ export function openCharacterSheet(game, panel, tab = "bag") {
       if (a === "craft") { clearInterval(panel._dollTimer); stopDoll3D(); return game.openCraft(); }
       if (!selected) { game.hud.say("Pick an item first."); return; }
       const def = items[selected] || {};
+      if (a === "drop") {
+        const n = game.inv[selected] || 0;
+        const questish = def.kind === "quest" || def.quest === true || def.no_drop === true;
+        if (questish) { game.hud.say("Can't drop quest items"); return; }
+        if (n <= 0) { game.hud.say("Nothing to drop."); return; }
+        const doDrop = (qty) => {
+          hideQty();
+          const ok = game.dropItem ? game.dropItem(selected, qty) : false;
+          if (ok) openCharacterSheet(game, panel);
+        };
+        if (n === 1) return doDrop(1);
+        if (!qtyBox) return doDrop(1);
+        qtyBox.hidden = false;
+        qtyBox.innerHTML = `<button data-n="1">DROP 1</button><button data-n="${n}">DROP ALL (${n})</button><button data-x="1">CANCEL</button>`;
+        qtyBox.querySelectorAll("button").forEach((b) => {
+          b.onclick = () => {
+            if (b.dataset.x) { hideQty(); return; }
+            doDrop(parseInt(b.dataset.n, 10) || 1);
+          };
+        });
+        return;
+      }
       if (a === "equip") {
         const slot = itemSlot(def, selected);
         if (slot) tryEquipTo(slot, selected);

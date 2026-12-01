@@ -3,7 +3,7 @@
 //   "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/"
 //
 //   import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-//   import { loadModel, fitToGround } from './models/registry.js?v=r16.3';
+//   import { loadModel, fitToGround } from './models/registry.js?v=r16.4';
 //   const loader = new GLTFLoader();
 //   const militia = await loadModel('watch_militia', loader);   // cached, cloned per call
 //   scene.add(militia);
@@ -26,6 +26,12 @@ export const MODEL_CATALOG = Object.freeze({
   sagebrush_clump:     { path: 'nature/sagebrush_clump.glb',        category: 'nature', height: 1.05, chapters: [1, 2, 3, 4, 5, 7] },
   charcoal_grill:      { path: 'props/charcoal_grill.glb',          category: 'prop', height: 0.96, searchable: true, chapters: [1, 3] },
   metal_locker:        { path: 'props/metal_locker.glb',            category: 'prop', height: 1.95, searchable: true, chapters: [1, 2, 4, 5, 6] },
+  // ---- intro cinematic (tools/intro_assets.py) ----
+  ar15_prop:         { path: 'props/ar15_prop.glb', category: 'prop', height: 0.273, chapters: [1], intro: true, attach: 'braith.root (sit_rifle) / hand_R (grip)' },
+  arch_crt_tv:       { path: 'arch/arch_crt_tv.glb', category: 'prop', height: 1.275, collider: { box: [0.96, 1.275, 0.52] }, chapters: [1], intro: true, screenNode: 'screen' },
+  arch_neon_sign:    { path: 'arch/arch_neon_sign.glb', category: 'prop', height: 1.57, chapters: [1], intro: true, neonNodes: ['neon_primary', 'neon_accent'] },
+  arch_neon_sign_motel:{ path: 'arch/arch_neon_sign_motel.glb', category: 'prop', height: 2.7, chapters: [1], intro: true, neonNodes: ['neon_primary', 'neon_accent'] },
+  arch_neon_sign_vacancy:{ path: 'arch/arch_neon_sign_vacancy.glb', category: 'prop', height: 0.78, chapters: [1], intro: true, neonNodes: ['neon_primary', 'neon_accent'] },
   // ---- Wave 2: 14 main story NPCs (keys = story/npcs.json ids) ----
   carly:             { path: 'characters/carly.glb', category: 'character', height: 1.67, collider: { radius: 0.2, height: 1.67 }, tris: 842, chapters: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
   lolo:              { path: 'characters/lolo.glb', category: 'character', height: 1.59, collider: { radius: 0.23, height: 1.59 }, tris: 790, chapters: [1, 2, 3, 6, 8, 10] },
@@ -268,6 +274,7 @@ export async function loadNpcModel(id, gltfLoader, role, opts) {
 // clips are in place (root bone fixed); *Speed = ground speed in m/s the clip was authored at (timeScale 1)
 export const ANIMATIONS = Object.freeze({
   watch_militia:     { clips: ["idle", "walk", "run"], bones: 18, skeleton: 'humanoid', walkSpeed: 0.945, runSpeed: 2.222, durations: { idle: 4.0, walk: 0.92, run: 0.7 } },
+  braith_summer:     { clips: ["idle", "walk", "sit_rifle"], bones: 18, skeleton: 'humanoid', walkSpeed: 0.945, durations: { idle: 4.0, walk: 0.92, sit_rifle: 4.0 } },
   carly:             { clips: ["idle", "walk"], bones: 18, skeleton: 'humanoid', walkSpeed: 0.889, durations: { idle: 4.0, walk: 0.92 } },
   lolo:              { clips: ["idle", "walk"], bones: 18, skeleton: 'humanoid', walkSpeed: 0.56, durations: { idle: 4.0, walk: 0.88 } },
   gil:               { clips: ["idle", "walk"], bones: 18, skeleton: 'humanoid', walkSpeed: 0.932, durations: { idle: 4.0, walk: 0.92 } },
@@ -288,7 +295,7 @@ export const ANIMATIONS = Object.freeze({
   trader_wanderer:   { clips: ["idle", "walk"], bones: 18, skeleton: 'humanoid', walkSpeed: 0.949, durations: { idle: 4.0, walk: 0.92 } },
   scavenger_runner:  { clips: ["idle", "walk", "run"], bones: 18, skeleton: 'humanoid', walkSpeed: 0.923, runSpeed: 2.17, durations: { idle: 4.0, walk: 0.92, run: 0.7 } },
   guard_trooper:     { clips: ["idle", "walk", "run"], bones: 18, skeleton: 'humanoid', walkSpeed: 0.958, runSpeed: 2.252, durations: { idle: 4.0, walk: 0.92, run: 0.7 } },
-  wraith_malinois:   { clips: ["idle", "walk", "trot", "sit"], bones: 23, skeleton: 'quadruped', walkSpeed: 0.979, trotSpeed: 2.065, durations: { idle: 3.0, walk: 0.56, trot: 0.4, sit: 3.0 } },
+  wraith_malinois:   { clips: ["idle", "walk", "trot", "sit", "lie_down", "lie_transition"], bones: 23, skeleton: 'quadruped', walkSpeed: 0.979, trotSpeed: 2.065, durations: { idle: 3.0, walk: 0.56, trot: 0.4, sit: 3.0, lie_down: 3.2, lie_transition: 0.9 } },
 });
 export const HUMANOID_BONES = Object.freeze(["root", "hips", "spine", "chest", "neck", "head", "upperarm_L", "forearm_L", "hand_L", "upperarm_R", "forearm_R", "hand_R", "thigh_L", "shin_L", "foot_L", "thigh_R", "shin_R", "foot_R"]);
 export const QUADRUPED_BONES = Object.freeze(["root", "pelvis", "spine", "chest", "neck", "head", "ear_L", "ear_R", "tail_1", "tail_2", "tail_3", "fl_upper_L", "fl_lower_L", "fl_paw_L", "fl_upper_R", "fl_lower_R", "fl_paw_R", "hl_thigh_L", "hl_shin_L", "hl_paw_L", "hl_thigh_R", "hl_shin_R", "hl_paw_R"]);
@@ -345,7 +352,7 @@ export function playClip(mixer, root, name, { fade = 0.25, timeScale = 1, loop =
 // ready for THREE.InstancedMesh.  Trees, bushes and tufts all share ONE 256 px atlas (env/textures/env_atlas.png)
 // with 4 season bands; setEnvSeason() swaps every env mesh at once (no reload, no new materials).
 //
-//   import { makeEnvInstanced, envJitterMatrix, loadGroundTexture, setEnvSeason } from './models/registry.js?v=r16.3';
+//   import { makeEnvInstanced, envJitterMatrix, loadGroundTexture, setEnvSeason } from './models/registry.js?v=r16.4';
 //   setEnvSeason('autumn');                                       // once per level (summer|autumn|late_fall|fallout_winter)
 //   const trees = await makeEnvInstanced('env_tree_cottonwood_dead', 12);  // shared geometry + material
 //   const m = new THREE.Matrix4();
@@ -1308,3 +1315,88 @@ export function makeArchDust(count, box, { size = 0.018, color = 0xd8d2c4, seed 
   return pts;
 }
 // </arch-helpers>
+
+// <intro-helpers> hand-maintained by tools/intro_register.py (intro cinematic assets) - edit tools/intro_attach.json + that script
+/** Intro-cinematic placement / attach constants (meters, model-local axes). */
+export const INTRO = Object.freeze({
+  "couchSeatY": 0.54,
+  "braithOnCouch": {
+    "couchLocal": [
+      -0.27,
+      0.0,
+      0.06
+    ],
+    "yaw": 0.14,
+    "note": "Prime's intro.js placement: couch (-0.35,0,-1.42) -> Braith (-0.62,0,-1.36) rotY 0.14 (couch-local x -0.27, z +0.06 = left cushion)"
+  },
+  "rifle": {
+    "position": [
+      -0.0958,
+      0.7129,
+      0.2455
+    ],
+    "euler": [
+      0.252,
+      1.3597,
+      0.0
+    ],
+    "order": "YXZ"
+  }
+});
+
+/**
+ * Seat Braith on an arch_couch and put the AR-15 across his lap.
+ *   const b = await loadModel('braith_summer', loader); const mx = new THREE.AnimationMixer(b);
+ *   playClip(mx, b, 'sit_rifle', { fade: 0 });
+ *   const rifle = await attachBraithRifle(b, loader);          // child of Braith's root => follows him, no per-frame work
+ * Hand targets in the clip are fixed in Braith-root space, so the rifle needs no bone parenting.
+ */
+export async function attachBraithRifle(braith, gltfLoader) {
+  const rifle = await loadModel('ar15_prop', gltfLoader);
+  const r = INTRO.rifle;
+  rifle.name = 'ar15_prop';
+  rifle.rotation.order = r.order;
+  rifle.rotation.set(r.euler[0], r.euler[1], r.euler[2]);
+  rifle.position.fromArray(r.position);
+  braith.add(rifle);
+  return rifle;
+}
+
+/**
+ * CRT: give the separate 'screen' mesh its own material (cloned per call) carrying a CanvasTexture / VideoTexture.
+ * The screen's UVs span exactly 0..1 (u left->right, v bottom->top seen from the front, same as THREE.PlaneGeometry), so a
+ * texture with flipY (the default for Canvas/Video textures) shows upright. Returns the screen mesh.
+ */
+export function setCrtScreen(tv, texture, { basic = true, brightness = 1 } = {}) {
+  const screen = tv.getObjectByName('screen');
+  if (!screen) return null;
+  if (texture && 'colorSpace' in texture) texture.colorSpace = THREE.SRGBColorSpace;
+  screen.material = basic
+    ? new THREE.MeshBasicMaterial({ map: texture, color: new THREE.Color(brightness, brightness, brightness), toneMapped: false })
+    : new THREE.MeshStandardMaterial({ map: texture, emissiveMap: texture, emissive: 0xffffff, emissiveIntensity: brightness, roughness: 0.9, metalness: 0 });
+  screen.castShadow = false;
+  screen.receiveShadow = false;
+  tv.userData.screen = screen;
+  return screen;
+}
+
+/** Neon: clone the shared emissive materials for this instance so each sign can flicker alone. Returns { set(primary, accent), meshes }. */
+export function makeNeonSign(sign) {
+  const meshes = [];
+  sign.traverse((o) => {
+    if (o.isMesh && /^neon_/.test(o.name)) {
+      o.material = o.material.clone();
+      o.castShadow = false;
+      meshes.push(o);
+    }
+  });
+  const primary = meshes.filter((m) => m.name === 'neon_primary');
+  const accent = meshes.filter((m) => m.name === 'neon_accent');
+  const set = (p = 1, a = p) => {
+    for (const m of primary) m.material.emissiveIntensity = p;
+    for (const m of accent) m.material.emissiveIntensity = a;
+  };
+  sign.userData.neon = { set, primary, accent };
+  return sign.userData.neon;
+}
+// </intro-helpers>

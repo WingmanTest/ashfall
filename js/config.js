@@ -15,7 +15,7 @@ export const CFG = {
   eyeH: 1.62,
   gravity: 16,
   jump: 0,
-  dayLenSec: 420,
+  dayLenSec: 504,
   blizzardPeriod: 95,
   blizzardLen: 42,
   warmthDrain: 1.15,

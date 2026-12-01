@@ -1,7 +1,7 @@
 // Clean audio hook for Echoes' manager in /audio/. Never writes there.
 // If a usable module is present it is used; otherwise the built-in WebAudio synth (js/audio.js).
-import { AudioBus } from "./audio.js?v=r16.3";
-import { tryImport, listDir } from "./load.js?v=r16.3";
+import { AudioBus } from "./audio.js?v=r16.4";
+import { tryImport, listDir } from "./load.js?v=r16.4";
 
 const CANDIDATES = [
   "./audio/audio.js",
@@ -92,6 +92,9 @@ export function wrapAudio(impl, fallback) {
     hurt() { call(a, ["hurt", "pain"], []) ?? fb.hurt(); },
     radio() { call(a, ["radio"], []) ?? fb.radio(); },
     fireloop() { call(a, ["fireloop", "fire"], []) ?? fb.fireloop(); },
+    preloadIntro() { const e = a?.engine || a?.a || a; return typeof e?.preloadIntro === "function" ? e.preloadIntro() : undefined; },
+    playIntroCue(name, opts) { const e = a?.engine || a?.a || a; return typeof e?.playIntroCue === "function" ? e.playIntroCue(name, opts) : undefined; },
+    stopIntro(fade) { const e = a?.engine || a?.a || a; return typeof e?.stopIntro === "function" ? e.stopIntro(fade) : undefined; },
   };
 }
 

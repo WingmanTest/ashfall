@@ -2,8 +2,8 @@
 // Pure gameplay glue: positions world.companion's mesh near the player and fires
 // playWraith cues once per threat within range. Never throws.
 
-import { attachMixer, setLocomotion, updateMixer } from "./npcAnim.js?v=r16.3";
-import { repathFromHere } from "./companionCmd.js?v=r16.3";
+import { attachMixer, setLocomotion, updateMixer } from "./npcAnim.js?v=r16.4";
+import { repathFromHere } from "./companionCmd.js?v=r16.4";
 
 const FOLLOW_GAP = 2.2;     // she trots to ~2.2 m behind/right of Braith
 const TELL_RANGE = 12;
@@ -19,9 +19,27 @@ export function companionFollows(game) {
   const mode = game.companionMode || (f.wraith_stay ? "stay" : "follow");
   if (mode === "stay" || mode === "guard" || mode === "hold") return false;
   if (mode === "track") return false; // lead is handled in tickCompanion
-  const ch = String(f.chapter || "ch01");
-  if (ch !== "ch01") return true;
-  return !!(f.ch01_wraith_fed || f.wraith_fed || f.wraith_following);
+  // Dialogue and the feed tutorial say she stays with Braith from the start.
+  // The bowl remains an optional side tutorial; it is not a "find your dog" gate.
+  return true;
+}
+
+/** Place Wraith at heel (behind / slightly right of the player's facing). */
+export function placeCompanionAtHeel(game, rec = game?.world?.companion) {
+  const p = game?.player;
+  if (!rec || !p) return rec;
+  const yaw = p.yaw || 0;
+  const tx = p.x + Math.sin(yaw) * 1.6 + Math.cos(yaw) * 0.9;
+  const tz = p.z + Math.cos(yaw) * 1.6 - Math.sin(yaw) * 0.9;
+  _placeWalkable(game, rec, tx, tz);
+  if (rec.mesh) {
+    const baseY = rec.mesh.userData.baseY;
+    rec.mesh.position.set(rec.x, Number.isFinite(baseY) ? baseY : 0, rec.z);
+    rec.mesh.visible = true;
+    rec.mesh.rotation.y = yaw;
+  }
+  rec.alive = rec.alive === false ? rec.alive : true;
+  return rec;
 }
 
 function _placeWalkable(game, rec, x, z) {
@@ -180,10 +198,19 @@ export function tickCompanion(game, dt) {
     const tz = p.z + Math.cos(yaw) * 1.6 - Math.sin(yaw) * 0.9;
     const d = Math.hypot(tx - rec.x, tz - rec.z);
     const far = Math.hypot(p.x - rec.x, p.z - rec.z);
-    if (far > 24) {
-      _placeWalkable(game, rec, tx, tz);
+    const enclosedOf = (x, z) => !!(game.levelRuntime?.isEnclosedInterior?.(x, z) || game.world?.isIndoor?.(x, z));
+    const split = enclosedOf(p.x, p.z) !== enclosedOf(rec.x, rec.z);
+    // Snap when she falls behind a wall, gets stuck at a door, or is left
+    // outside an interior the player just entered (Ch2 hospital / Ames).
+    if (far > 12 || split) {
+      placeCompanionAtHeel(game, rec);
     } else if (d > 0.35 && far > FOLLOW_GAP * 0.6) {
+      const beforeX = rec.x, beforeZ = rec.z;
       speed = _moveToward(game, rec, tx, tz, dt, far > 6 ? 2.35 : 1.85) || 0;
+      if (far > 6 && Math.hypot(rec.x - beforeX, rec.z - beforeZ) < 0.02) {
+        st.stuckT = (st.stuckT || 0) + dt;
+        if (st.stuckT > 1.2) { placeCompanionAtHeel(game, rec); st.stuckT = 0; }
+      } else st.stuckT = 0;
     }
   }
   st.moving = speed > 0.05;

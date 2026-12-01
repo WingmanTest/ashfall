@@ -7,9 +7,9 @@ import {
   ARCH_CATALOG, ARCH_DECAL_FRAMES, ARCH_TEXTURES,
   loadArchModel, makeArchInstanced, setDoorOpen, setArchSeason,
   loadFloorTexture, makeArchFloorDecals, makeArchDust, archPoseMatrix,
-} from "../models/registry.js?v=r16.3";
-import { gltfLoader } from "./models3d.js?v=r16.3";
-import { ARCH_OPENINGS, addPunchedWall, applyWorldUV } from "./buildings.js?v=r16.3";
+} from "../models/registry.js?v=r16.4";
+import { gltfLoader } from "./models3d.js?v=r16.4";
+import { ARCH_OPENINGS, addPunchedWall, applyWorldUV } from "./buildings.js?v=r16.4";
 
 const KNOWN = new Set([
   "ch01_day_three", "ch02_the_registry", "ch03_the_long_cold", "ch04_black_start",
@@ -174,13 +174,32 @@ function sideOpenness(tiles, L, cells, dir) {
 }
 
 function pickExteriorSide(tiles, L, rec) {
+  const cs = L?.grid?.cellSize || 2;
+  const o = L?.grid?.origin || { x: 0, z: 0 };
+  const minX = o.x + rec.c * cs, maxX = o.x + (rec.c2 + 1) * cs;
+  const minZ = o.z + rec.r * cs, maxZ = o.z + (rec.r2 + 1) * cs;
+  const spanX = maxX - minX, spanZ = maxZ - minZ;
+  // An elongated D-rect sits in the wall along its long axis. Constraining
+  // the facing to the short axis stops doors from loading in sideways.
+  let allowed;
+  if (spanX > spanZ + 0.4) allowed = ["n", "s"];
+  else if (spanZ > spanX + 0.4) allowed = ["e", "w"];
+  else {
+    // Square 1-cell door: the wall is the axis with more solid neighbors.
+    const e = sideOpenness(tiles, L, rec, "e");
+    const w = sideOpenness(tiles, L, rec, "w");
+    const n = sideOpenness(tiles, L, rec, "n");
+    const s = sideOpenness(tiles, L, rec, "s");
+    const ewWall = (e.solid + w.solid) - (n.solid + s.solid);
+    allowed = ewWall >= 0 ? ["n", "s"] : ["e", "w"];
+  }
   const scores = {};
   for (const dir of ["n", "s", "e", "w"]) {
     const s = sideOpenness(tiles, L, rec, dir);
     scores[dir] = s.ext * 4 - s.inn * 2 - s.solid;
   }
-  let best = "s", bestV = -1e9;
-  for (const d of ["n", "s", "e", "w"]) {
+  let best = allowed[0], bestV = -1e9;
+  for (const d of allowed) {
     if (scores[d] > bestV) { bestV = scores[d]; best = d; }
   }
   const internal = scores[best] < 1;
@@ -727,6 +746,23 @@ export function toggleArchDoor(it, game) {
   it.label = it.open ? "Close door" : "Open door";
   game?.hud && (game.hud.say(it.open ? "Opened." : "Closed."));
   return true;
+}
+
+/** Close any opened arch door once the player walks more than `range` meters away. */
+export function autoCloseArchDoors(world, player, range = 8) {
+  if (!world || !player) return 0;
+  let n = 0;
+  for (const it of world.interactives || []) {
+    if (it.type !== "door" || !it._archDoor || !it.open) continue;
+    // Garage roll-ups that start open can also close once the player leaves.
+    const d = Math.hypot((player.x || 0) - it.x, (player.z || 0) - it.z);
+    if (d <= range) continue;
+    it.open = false;
+    try { setDoorOpen(it._archDoor, 0); } catch {}
+    it.label = "Open door";
+    n++;
+  }
+  return n;
 }
 
 /** Walkability audit used by Playwright: D cells + interiors reachable, no collider in the door clear. */
