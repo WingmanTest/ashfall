@@ -7,9 +7,9 @@ import {
   ARCH_CATALOG, ARCH_DECAL_FRAMES, ARCH_TEXTURES,
   loadArchModel, makeArchInstanced, setDoorOpen, setArchSeason,
   loadFloorTexture, makeArchFloorDecals, makeArchDust, archPoseMatrix,
-} from "../models/registry.js?v=r16.4";
-import { gltfLoader } from "./models3d.js?v=r16.4";
-import { ARCH_OPENINGS, addPunchedWall, applyWorldUV } from "./buildings.js?v=r16.4";
+} from "../models/registry.js?v=r16.4.1";
+import { gltfLoader } from "./models3d.js?v=r16.4.1";
+import { ARCH_OPENINGS, addPunchedWall, applyWorldUV } from "./buildings.js?v=r16.4.1";
 
 const KNOWN = new Set([
   "ch01_day_three", "ch02_the_registry", "ch03_the_long_cold", "ch04_black_start",
@@ -113,14 +113,17 @@ function hash01(n) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
+const _interiorOverlayCache = new Map();
 export async function loadInteriorOverlay(levelId) {
   if (!levelId || !KNOWN.has(levelId)) return null;
+  if (_interiorOverlayCache.has(levelId)) return _interiorOverlayCache.get(levelId);
   const url = `./levels/interior_previews/${levelId}.interior.json`;
   try {
     const r = await fetch(url, { cache: "no-store" });
     if (!r.ok) return null;
     const data = await r.json();
     if (!data || data.kind !== "interior_overlay") return null;
+    _interiorOverlayCache.set(levelId, data);
     return data;
   } catch (err) {
     console.warn("[interior] overlay fetch failed", url, err);

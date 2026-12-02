@@ -7,7 +7,7 @@
 //   5 (52..56s) Fade to black -> ASHFALL title card -> Chapter 1 handoff
 
 import * as THREE from "three";
-import { getModel, fitToGround } from "./models3d.js?v=r16.4";
+import { getModel, fitToGround } from "./models3d.js?v=r16.4.1";
 import {
   loadModel,
   loadArchModel,
@@ -15,10 +15,10 @@ import {
   attachBraithRifle,
   setCrtScreen,
   makeNeonSign,
-} from "../models/registry.js?v=r16.4";
-import { createCinematicFX } from "../render/cinematic_fx.js?v=r16.4";
-import { engineOf } from "./audioHook.js?v=r16.4";
-import { hudHour } from "../sky/sky.js?v=r16.4";
+} from "../models/registry.js?v=r16.4.1";
+import { createCinematicFX } from "../render/cinematic_fx.js?v=r16.4.1";
+import { engineOf } from "./audioHook.js?v=r16.4.1";
+import { hudHour } from "../sky/sky.js?v=r16.4.1";
 
 export const INTRO_DURATION = 56.0;
 
@@ -886,6 +886,7 @@ export class IntroCinematic {
   }
 
   async start({ fromMenu = false, onComplete = null } = {}) {
+    try { document.getElementById("loader")?.classList.remove("show"); } catch {}
     this.fromMenu = !!fromMenu;
     this.onComplete = onComplete || null;
     this.time = 0;
@@ -942,6 +943,7 @@ export class IntroCinematic {
 
     this.active = true;
     g.mode = "intro";
+    try { document.getElementById("loader")?.classList.remove("show"); } catch {}
     document.body.classList.remove("playing");
     document.body.classList.add("menu-open");
     for (const s of document.querySelectorAll(".screen")) s.classList.remove("show");

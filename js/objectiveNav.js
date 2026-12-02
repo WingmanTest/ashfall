@@ -1,5 +1,5 @@
 /** Resolve the current quest objective to a map/nav point, and face it on load. */
-import { currentMainObjective, currentSideObjective, trackedObjective, listLevelObjectives, isObjectiveComplete, isObjectiveStarted, isSideObjective, flagsOf } from "./questTrack.js?v=r16.4";
+import { currentMainObjective, currentSideObjective, trackedObjective, listLevelObjectives, isObjectiveComplete, isObjectiveStarted, isSideObjective, flagsOf } from "./questTrack.js?v=r16.4.1";
 
 const WALL_LIMIT = 3.2;
 const DOOR_ARRIVE = 2.2;

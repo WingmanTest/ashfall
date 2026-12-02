@@ -17,7 +17,7 @@
 //
 // See README.md for the full API.
 
-import { MANIFEST, ALIASES } from "./manifest.js?v=r16.4";
+import { MANIFEST, ALIASES } from "./manifest.js?v=r16.4.1";
 
 const BUSES = ["master", "sfx", "ambience", "music", "ui", "vo"];
 const DEFAULT_VOL = { master: 0.9, sfx: 0.9, ambience: 0.7, music: 0.55, ui: 0.7, vo: 1.0 };

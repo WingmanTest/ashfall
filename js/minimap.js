@@ -1,5 +1,5 @@
 /** B_round minimap: fixed-north circular map, per Cartographer NOTES.md. */
-import { boundObjectivePosition, currentSideObjectiveTarget, loadObjectiveBinds, chapterKey } from "./objectiveNav.js?v=r16.4";
+import { boundObjectivePosition, currentSideObjectiveTarget, loadObjectiveBinds, chapterKey } from "./objectiveNav.js?v=r16.4.1";
 export { boundObjectivePosition, loadObjectiveBinds, currentSideObjectiveTarget };
 
 const PLOT = 78;

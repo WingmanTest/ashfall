@@ -7,8 +7,8 @@ import * as THREE from "three";
 import {
   setEnvSeason, makeEnvInstanced, makeEnvTuftCards, makeEnvDecals, makeEnvDecal,
   loadGroundTexture,
-} from "../models/registry.js?v=r16.4";
-import { gltfLoader } from "./models3d.js?v=r16.4";
+} from "../models/registry.js?v=r16.4.1";
+import { gltfLoader } from "./models3d.js?v=r16.4.1";
 
 const KNOWN_OVERLAYS = new Set(['ch01_day_three', 'ch02_the_registry', 'ch03_the_long_cold', 'ch04_black_start', 'ch05_route_9', 'ch06_the_trench', 'ch07_dead_air', 'ch07b_dixie_valley', 'ch08_ashfall', 'ch09_the_long_night', 'ch10_the_warm_room']);
 
@@ -19,14 +19,17 @@ const _s = new THREE.Vector3();
 const _m = new THREE.Matrix4();
 const _tmp = new THREE.Matrix4();
 
+const _groundOverlayCache = new Map();
 export async function loadGroundOverlay(levelId) {
   if (!levelId || !KNOWN_OVERLAYS.has(levelId)) return null;
+  if (_groundOverlayCache.has(levelId)) return _groundOverlayCache.get(levelId);
   const url = `./levels/ground_previews/${levelId}.ground.json`;
   try {
     const r = await fetch(url, { cache: "no-store" });
     if (!r.ok) return null;
     const data = await r.json();
     if (!data || data.formatVersion !== 2) return null;
+    _groundOverlayCache.set(levelId, data);
     return data;
   } catch (err) {
     console.warn("[ground] overlay fetch failed", url, err);
